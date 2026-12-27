@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>푸드키퍼</title>
+<meta name="description" content="냉장고 속 식품의 유통기한을 사진과 함께 기록하고 임박 알림을 받아 보는 푸드키퍼 프로토타입">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --fill-strong: #E6E9EE;
+    --text: #111214;
+    --quiet: #5F6670;
+    --faint: #8C939E;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #16794B;
+    --green-bg: #E7F5EE;
+    --amber: #A15C07;
+    --amber-bg: #FEF3E2;
+    --red: #C62828;
+    --red-bg: #FDECEC;
+    --blue: #1D5FA7;
+    --blue-bg: #EAF2FC;
+    --radius-card: 20px;
+    --radius-in: 12px;
+    --shadow-sheet: 0 8px 28px rgb(0 0 0 / .16);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --fill-strong: rgb(255 255 255 / .14);
+      --text: #F4F5F7;
+      --quiet: #B2B7C2;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #58C892;
+      --green-bg: rgb(88 200 146 / .15);
+      --amber: #F5B84B;
+      --amber-bg: rgb(245 184 75 / .16);
+      --red: #FF7875;
+      --red-bg: rgb(255 120 117 / .16);
+      --blue: #6DB3F8;
+      --blue-bg: rgb(109 179 248 / .16);
+      --shadow-sheet: 0 8px 28px rgb(0 0 0 / .45);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .glyph {
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #0f3b36, #1f6b58);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    line-height: 1;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgb(15 59 54 / .28);
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .icon-btn:active { transform: scale(.96); }
+
+  /* Hero summary card */
+  .hero {
+    border-radius: var(--radius-card);
+    padding: 20px;
+    background:
+      radial-gradient(circle at 88% 8%, rgb(110 231 183 / .30), transparent 46%),
+      radial-gradient(circle at 8% 100%, rgb(45 212 191 / .18), transparent 52%),
+      linear-gradient(135deg, #081f22 0%, #0d3534 48%, #17594a 100%);
+    color: #FFFFFF;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .hero-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .hero-label {
+    font-size: 13px;
+    color: rgb(255 255 255 / .78);
+    margin: 0 0 4px;
+  }
+  .hero-num {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin: 0;
+  }
+  .hero-num span {
+    font-size: 18px;
+    font-weight: 500;
+    color: rgb(255 255 255 / .78);
+    margin-left: 4px;
+  }
+  .hero-cta {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #111214;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .hero-cta:active { transform: scale(.97); }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .hero-stat {
+    background: rgb(255 255 255 / .12);
+    border-radius: var(--radius-in);
+    padding: 10px 12px;
+    border: 0;
+    color: #FFFFFF;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    min-height: 44px;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .hero-stat:active { transform: scale(.97); }
+  .hero-stat strong {
+    display: block;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .hero-stat small {
+    font-size: 12px;
+    color: rgb(255 255 255 / .76);
+  }
+
+  /* Controls row */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-wrap .glyph {
+    position: absolute;
+    left: 14px;
+    color: var(--faint);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--radius-in);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 0 14px 0 42px;
+    outline: none;
+  }
+  .search-input::placeholder { color: var(--faint); }
+  .search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* List card */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 6px;
+  }
+  .item-row {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    min-height: 64px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .item-row:active {
+    transform: scale(.985);
+    background: var(--fill);
+  }
+  .item-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--fill);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .item-emoji {
+    font-size: 26px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .item-thumb img.photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .item-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .item-title-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .item-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .state-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .dot-fridge { background: var(--blue); }
+  .dot-freezer { background: #4F46E5; }
+  .dot-room { background: var(--amber); }
+  .item-meta {
+    font-size: 12px;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-ok { background: var(--green-bg); color: var(--green); }
+  .badge-soon { background: var(--amber-bg); color: var(--amber); }
+  .badge-over { background: var(--red-bg); color: var(--red); }
+
+  .empty {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--quiet);
+    font-size: 14px;
+  }
+
+  /* Safety & feedback footer */
+  .notice {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-in);
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 12px;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .notice .glyph { width: 16px; height: 16px; margin-top: 1px; color: var(--amber); }
+  .foot-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    color: var(--faint);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* Wide layout */
+  @media (min-width: 680px) {
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+  }
+
+  /* Floating bottom button */
+  .fab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--ground) 65%, transparent);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .fab {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 688px;
+    min-height: 52px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgb(0 0 0 / .16);
+    transition: transform 120ms ease-out;
+  }
+  .fab:active { transform: scale(.98); }
+
+  /* Sheet modal */
+  .scrim {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / .45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 40;
+  }
+  .scrim.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-sheet);
+  }
+  @media (min-width: 680px) {
+    .scrim.open { align-items: center; padding: 20px; }
+    .sheet { border-radius: 24px; }
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sheet-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-bottom: 6px;
+  }
+  .input, .select {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--radius-in);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 0 12px;
+    outline: none;
+    appearance: none;
+  }
+  .input:focus, .select:focus { box-shadow: 0 0 0 2px var(--key); }
+
+  .photo-box {
+    width: 100%;
+    min-height: 128px;
+    border-radius: 16px;
+    background: var(--fill);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    overflow: hidden;
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    position: relative;
+    padding: 14px;
+    text-align: center;
+  }
+  .photo-box img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+  .photo-box input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .photo-hint {
+    font-size: 12px;
+    color: var(--faint);
+    font-weight: 400;
+  }
+
+  .quick-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .q-chip {
+    min-height: 36px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .q-chip:active { transform: scale(.96); }
+  .q-chip.active { background: var(--key); color: var(--on-key); }
+
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .seg-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .seg-btn {
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--radius-in);
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .seg-btn:active { transform: scale(.97); }
+  .seg-btn.active { background: var(--key); color: var(--on-key); }
+
+  .tip-panel {
+    border-radius: var(--radius-in);
+    background: var(--fill);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .tip-panel strong { display: block; margin-bottom: 3px; font-size: 13px; }
+  .tip-panel .sub { color: var(--quiet); font-size: 12px; margin-top: 4px; }
+
+  .btn-primary {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .btn-primary:active { transform: scale(.98); }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .btn-soft {
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-danger {
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--red-bg);
+    color: var(--red);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .detail-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .detail-thumb {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    background: var(--fill);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .detail-thumb .item-emoji { font-size: 38px; }
+  .detail-thumb img.photo { width: 100%; height: 100%; object-fit: cover; }
+  .detail-name { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+  .kv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    font-size: 14px;
+  }
+  .kv-row span { color: var(--quiet); }
+  .kv-row strong { font-weight: 600; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    background: var(--text);
+    color: var(--card);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    z-index: 60;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">🧊</span>
+      <h1 class="brand-title">푸드키퍼</h1>
+    </div>
+    <button class="icon-btn" id="openAddTop" aria-label="음식 추가">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+    </button>
+  </header>
+
+  <section class="hero" aria-label="보관 현황">
+    <div class="hero-top">
+      <div>
+        <p class="hero-label">우리 집 보관 식품</p>
+        <p class="hero-num"><span id="heroTotal" style="font-size:36px;font-weight:700;color:#FFFFFF;margin:0">0</span><span>개</span></p>
+      </div>
+      <button class="hero-cta" id="heroScanBtn">
+        <svg class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        사진 등록
+      </button>
+    </div>
+    <div class="hero-stats">
+      <button class="hero-stat" data-filter="soon">
+        <strong id="statSoon">0</strong>
+        <small>임박 (D-3)</small>
+      </button>
+      <button class="hero-stat" data-filter="over">
+        <strong id="statOver">0</strong>
+        <small>기한 지남</small>
+      </button>
+      <button class="hero-stat" data-filter="냉장">
+        <strong id="statFridge">0</strong>
+        <small>냉장 보관</small>
+      </button>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="search-input" id="searchInput" type="search" placeholder="음식 이름으로 검색">
+    </div>
+    <div class="chips" id="filterChips">
+      <button class="chip active" data-filter="all">전체</button>
+      <button class="chip" data-filter="soon">임박</button>
+      <button class="chip" data-filter="over">지남</button>
+      <button class="chip" data-filter="냉장">냉장</button>
+      <button class="chip" data-filter="냉동">냉동</button>
+      <button class="chip" data-filter="실온">실온</button>
+    </div>
+  </div>
+
+  <section class="card" aria-label="보관 목록">
+    <div id="foodList" class="list-grid"></div>
+  </section>
+
+  <div class="notice">
+    <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+    <span>현재 프로토타입은 사진 미리보기 + 품목별 권장 보관 기간 자동 계산으로 동작해요. 신선식품·개봉 후 기준은 참고용이며, 냄새·색·곰팡이 이상 시 꼭 폐기해 주세요.</span>
+  </div>
+
+  <p class="foot-note">입력한 식품 정보는 이 브라우저에만 저장돼요.</p>
+</div>
+
+<div class="fab-bar">
+  <button class="fab" id="fabAddBtn">
+    <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+    음식 찍고 유통기한 등록
+  </button>
+</div>
+
+<!-- Add / Scan Sheet -->
+<div class="scrim" id="addScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="addTitle">음식 등록</h2>
+      <button class="icon-btn" id="closeAddBtn" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label>음식 사진 (카메라 촬영 또는 앨범 선택)</label>
+      <div class="photo-box" id="photoBox">
+        <svg class="glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <span id="photoLabel">눌러서 사진 찍기 / 올리기</span>
+        <span class="photo-hint">라벨의 날짜가 잘 보이게 찍어 주세요</span>
+        <input type="file" id="photoInput" accept="image/*" capture="environment">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>자주 쓰는 음식 빠른 선택</label>
+      <div class="quick-grid" id="quickFoods"></div>
+    </div>
+
+    <div class="field">
+      <label for="foodNameInput">음식 이름</label>
+      <input class="input" id="foodNameInput" type="text" placeholder="예: 서울우유 1L, 방울토마토">
+    </div>
+
+    <div class="field">
+      <label>종류 · 상태</label>
+      <div class="seg" style="margin-bottom:8px">
+        <button type="button" class="seg-btn active" data-kind="신선식품">신선식품</button>
+        <button type="button" class="seg-btn" data-kind="포장식품">포장식품 (라벨)</button>
+      </div>
+      <div class="seg">
+        <button type="button" class="seg-btn active" data-opened="0">개봉 전</button>
+        <button type="button" class="seg-btn" data-opened="1">개봉 후</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>보관 위치</label>
+      <div class="seg-3" id="storageSeg">
+        <button type="button" class="seg-btn active" data-storage="냉장">냉장</button>
+        <button type="button" class="seg-btn" data-storage="냉동">냉동</button>
+        <button type="button" class="seg-btn" data-storage="실온">실온</button>
+      </div>
+    </div>
+
+    <div class="tip-panel" id="liveTipPanel">
+      <strong>권장 보관 안내</strong>
+      <span id="liveTipText">음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.</span>
+      <span class="sub" id="liveTipSub"></span>
+    </div>
+
+    <div class="field">
+      <label for="expiryInput">유통기한 / 소비기한 (직접 수정 가능)</label>
+      <input class="input" id="expiryInput" type="date">
+    </div>
+
+    <div class="field">
+      <label for="alertSelect">만료 임박 알림</label>
+      <select class="select" id="alertSelect">
+        <option value="3">D-3 · D-1 알림</option>
+        <option value="1">D-1만 알림</option>
+        <option value="7">D-7 · D-3 · D-1 알림</option>
+        <option value="0">알림 끔</option>
+      </select>
+    </div>
+
+    <button class="btn-primary" id="saveFoodBtn">저장하기</button>
+  </div>
+</div>
+
+<!-- Detail Sheet -->
+<div class="scrim" id="detailScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <div class="sheet-head">
+      <h2 class="sheet-title">보관 상세</h2>
+      <button class="icon-btn" id="closeDetailBtn" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const PREFIX = "fk:item:";
+  const META_SEEDED = "fk:seeded_v1";
+
+  // Recommended food database (days from today)
+  const FOOD_DB = [
+    { name: "우유", kind: "포장식품", storage: "냉장", unopened: 10, opened: 4, pic: "coffee-croissant", tipUn: "냉장실 문 쪽 대신 온도 변화 적은 안쪽 선반(0~4℃)에 두세요.", tipOp: "입구를 꽉 닫아 냉장 안쪽에 두고 3~5일 안에 마시는 게 좋아요." },
+    { name: "계란", kind: "신선식품", storage: "냉장", unopened: 21, opened: 14, pic: "fridge", tipUn: "둥근 쪽이 위로 가도록 종이팩째 냉장 안쪽에 보관하세요. 씻어서 두지 마세요.", tipOp: "껍질이 깨진 계란은 밀폐해 당일~다음 날 안에 익혀 드세요." },
+    { name: "닭가슴살", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", tipUn: "바로 먹을 분량은 냉장, 2일 넘게 둘 거라면 1회분씩 소분해 냉동하세요.", tipOp: "포장을 뜯었다면 밀폐 후 1~2일 내 조리하거나 즉시 냉동하세요." },
+    { name: "소고기·돼지고기", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", tipUn: "키친타월로 핏물을 가볍게 닦고 랩핑·밀폐해 냉장 칸 가장 아래에 두세요.", tipOp: "남은 고기는 1회분씩 밀폐해 냉동(약 30~60일)하는 게 안전해요." },
+    { name: "두부", kind: "포장식품", storage: "냉장", unopened: 10, opened: 2, pic: "salad", tipUn: "개봉 전에는 냉장 보관하고 라벨의 소비기한을 따르세요.", tipOp: "깨끗한 물에 잠기도록 밀폐해 냉장하고 매일 물을 갈아 1~2일 내 드세요." },
+    { name: "방울토마토", kind: "신선식품", storage: "냉장", unopened: 7, opened: 5, pic: "vegetables", tipUn: "꼭지를 떼고 키친타월을 깐 밀폐용기에 넣어 냉장하면 오래가요.", tipOp: "씻은 뒤엔 물기를 완전히 말려 냉장하세요." },
+    { name: "상추·쌈채소", kind: "신선식품", storage: "냉장", unopened: 5, opened: 4, pic: "vegetables", tipUn: "키친타월로 감싸 지퍼백에 넣고 숨구멍을 살짝 둬 세워 보관하세요.", tipOp: "씻어 둔 잎채소는 물기를 빼고 키친타월을 깔아 빨리 드세요." },
+    { name: "사과", kind: "신선식품", storage: "냉장", unopened: 21, opened: 3, pic: "fruit-basket", tipUn: "에틸렌 가스가 나와 다른 과일을 빨리 익게 하니 따로 봉투에 담아 냉장하세요.", tipOp: "자른 사과는 레몬즙이나 소금물에 살짝 적셔 밀폐 후 냉장하세요." },
+    { name: "바나나", kind: "신선식품", storage: "실온", unopened: 5, opened: 3, pic: "fruit-basket", tipUn: "냉장에 넣으면 껍질이 검게 변해요. 꼭지를 랩으로 감싸 실온에 걸어 두세요.", tipOp: "너무 익으면 껍질을 벗겨 1회분씩 밀폐해 냉동(스무디용)하세요." },
+    { name: "딸기", kind: "신선식품", storage: "냉장", unopened: 4, opened: 2, pic: "fruit-basket", tipUn: "씻지 말고 키친타월 깐 용기에 겹치지 않게 담아 냉장하세요.", tipOp: "먹기 직전에 씻고 꼭지를 떼세요." },
+    { name: "식빵", kind: "포장식품", storage: "실온", unopened: 5, opened: 3, pic: "coffee-croissant", tipUn: "3일 안에 먹을 건 실온, 그 이상은 냉장(딱딱해짐) 대신 1~2장씩 밀봉 냉동하세요.", tipOp: "공기를 빼고 밀봉해 실온 2~3일, 장기 보관은 냉동하세요." },
+    { name: "요거트", kind: "포장식품", storage: "냉장", unopened: 14, opened: 4, pic: "fridge", tipUn: "온도 변화 적은 냉장 안쪽에 세워서 보관하세요.", tipOp: "깨끗한 숟가락을 쓰고 뚜껑을 닫아 3~5일 내 드세요." },
+    { name: "김치", kind: "포장식품", storage: "냉장", unopened: 60, opened: 30, pic: "cooking-pot", tipUn: "국물에 잠기도록 꾹 눌러 공기를 차단하고 김치냉장고·냉장 안쪽에 두세요.", tipOp: "위생적으로 덜어 쓰고 봉지·밀폐용기 윗부분을 꼭 닫아 두세요." },
+    { name: "냉동만두", kind: "포장식품", storage: "냉동", unopened: 180, opened: 60, pic: "cooking-pot", tipUn: "-18℃ 이하 냉동실 안쪽에 평평하게 보관하세요.", tipOp: "지퍼백이나 클립으로 공기를 빼고 밀봉해 다시 얼리지 않도록 바로 넣으세요." }
+  ];
+
+  // Food emoji mapping (replaces platform picture assets for standalone web)
+  const EMOJI_RULES = [
+    [/우유|밀크/, "🥛"],
+    [/계란|달걀|에그/, "🥚"],
+    [/닭가슴살|닭|치킨/, "🍗"],
+    [/소고기|돼지고기|고기|삼겹살|불고기|스테이크|햄|소시지/, "🥩"],
+    [/두부/, "🧈"],
+    [/토마토/, "🍅"],
+    [/상추|쌈|채소|시금치|양배추|오이/, "🥬"],
+    [/사과/, "🍎"],
+    [/바나나/, "🍌"],
+    [/딸기/, "🍓"],
+    [/식빵|빵/, "🍞"],
+    [/요거트|요구르트/, "🥣"],
+    [/김치/, "🌶️"],
+    [/만두/, "🥟"],
+    [/치즈/, "🧀"],
+    [/생선|연어|참치|고등어/, "🐟"],
+    [/포도/, "🍇"],
+    [/귤|오렌지/, "🍊"],
+    [/수박/, "🍉"]
+  ];
+  const PIC_EMOJI = {
+    "coffee-croissant": "🥛",
+    "fridge": "🧊",
+    "cooking-pot": "🍲",
+    "salad": "🥗",
+    "vegetables": "🥬",
+    "fruit-basket": "🍎"
+  };
+  const emojiFor = (item) => {
+    const name = (item && item.name) || "";
+    for (const [re, em] of EMOJI_RULES) if (re.test(name)) return em;
+    return PIC_EMOJI[item && item.pic] || "🍽️";
+  };
+
+  const todayStr = (offsetDays = 0) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + offsetDays);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  const diffDays = (dateStr) => {
+    if (!dateStr) return 0;
+    const t = new Date();
+    t.setHours(0, 0, 0, 0);
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const target = new Date(y, m - 1, d);
+    return Math.round((target - t) / 86400000);
+  };
+
+  const seedIfNeeded = () => {
+    if (localStorage.getItem(META_SEEDED)) return;
+    const existingKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) existingKeys.push(k);
+    }
+    if (existingKeys.length === 0) {
+      const samples = [
+        { id: "sample_milk", name: "서울우유 1L", kind: "포장식품", opened: 1, storage: "냉장", expiry: todayStr(2), alertDays: 3, tip: "입구를 꽉 닫아 냉장 안쪽 선반에 두고 3~5일 안에 마시는 게 좋아요.", tipAlt: "개봉 전: 냉장실 안쪽(0~4℃)에 두세요.", pic: "coffee-croissant", createdAt: Date.now() - 4000 },
+        { id: "sample_chicken", name: "닭가슴살 팩", kind: "신선식품", opened: 0, storage: "냉장", expiry: todayStr(1), alertDays: 3, tip: "바로 먹을 분량은 냉장, 2일 넘게 둘 거라면 1회분씩 소분해 냉동하세요.", tipAlt: "개봉 후: 밀폐 후 1~2일 내 조리하거나 즉시 냉동하세요.", pic: "cooking-pot", createdAt: Date.now() - 3000 },
+        { id: "sample_tomato", name: "방울토마토", kind: "신선식품", opened: 0, storage: "냉장", expiry: todayStr(6), alertDays: 3, tip: "꼭지를 떼고 키친타월을 깐 밀폐용기에 넣어 냉장하면 오래가요.", tipAlt: "개봉·세척 후: 물기를 완전히 말려 냉장하세요.", pic: "vegetables", createdAt: Date.now() - 2000 },
+        { id: "sample_banana", name: "바나나", kind: "신선식품", opened: 0, storage: "실온", expiry: todayStr(3), alertDays: 3, tip: "냉장에 넣으면 껍질이 검게 변해요. 꼭지를 랩으로 감싸 실온에 걸어 두세요.", tipAlt: "너무 익으면 껍질을 벗겨 소분 냉동하세요.", pic: "fruit-basket", createdAt: Date.now() - 1000 },
+        { id: "sample_dumpling", name: "비비고 냉동만두", kind: "포장식품", opened: 1, storage: "냉동", expiry: todayStr(45), alertDays: 7, tip: "지퍼백이나 클립으로 공기를 빼고 밀봉해 냉동실 안쪽에 두세요.", tipAlt: "개봉 전: -18℃ 이하 냉동 보관하세요.", pic: "cooking-pot", createdAt: Date.now() }
+      ];
+      samples.forEach(item => localStorage.setItem(PREFIX + item.id, JSON.stringify(item)));
+    }
+    localStorage.setItem(META_SEEDED, "1");
+  };
+
+  const loadItems = () => {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(PREFIX)) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.id) out.push(obj);
+      } catch (_) {}
+    }
+    out.sort((a, b) => diffDays(a.expiry) - diffDays(b.expiry));
+    return out;
+  };
+
+  const saveItem = (item) => {
+    localStorage.setItem(PREFIX + item.id, JSON.stringify(item));
+  };
+
+  const removeItem = (id) => {
+    localStorage.removeItem(PREFIX + id);
+  };
+
+  const showToast = (msg) => {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__fkToast);
+    window.__fkToast = setTimeout(() => el.classList.remove("show"), 1800);
+  };
+
+  // UI state (device-local -> sessionStorage)
+  let currentFilter = sessionStorage.getItem("fk:filter") || "all";
+  let currentSearch = "";
+  let formState = {
+    editingId: null,
+    kind: "신선식품",
+    opened: 0,
+    storage: "냉장",
+    pic: "salad",
+    photoData: null
+  };
+
+  const findFoodHint = (rawName) => {
+    const name = (rawName || "").trim();
+    if (!name) return null;
+    return FOOD_DB.find(f => name.includes(f.name) || f.name.split("·").some(part => name.includes(part)));
+  };
+
+  const renderBadge = (days) => {
+    if (days < 0) return { text: `D+${Math.abs(days)} 지남`, cls: "badge-over" };
+    if (days === 0) return { text: "오늘까지", cls: "badge-over" };
+    if (days <= 3) return { text: `D-${days}`, cls: "badge-soon" };
+    return { text: `D-${days}`, cls: "badge-ok" };
+  };
+
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[c]));
+
+  const render = () => {
+    const items = loadItems();
+    const soonCount = items.filter(x => {
+      const d = diffDays(x.expiry);
+      return d >= 0 && d <= 3;
+    }).length;
+    const overCount = items.filter(x => diffDays(x.expiry) < 0).length;
+    const fridgeCount = items.filter(x => x.storage === "냉장").length;
+
+    document.getElementById("heroTotal").textContent = items.length;
+    document.getElementById("statSoon").textContent = soonCount;
+    document.getElementById("statOver").textContent = overCount;
+    document.getElementById("statFridge").textContent = fridgeCount;
+
+    document.querySelectorAll("#filterChips .chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.filter === currentFilter);
+    });
+
+    const q = currentSearch.trim().toLowerCase();
+    const filtered = items.filter(x => {
+      if (q && !x.name.toLowerCase().includes(q)) return false;
+      const d = diffDays(x.expiry);
+      if (currentFilter === "soon") return d >= 0 && d <= 3;
+      if (currentFilter === "over") return d < 0;
+      if (["냉장", "냉동", "실온"].includes(currentFilter)) return x.storage === currentFilter;
+      return true;
+    });
+
+    const listEl = document.getElementById("foodList");
+    if (filtered.length === 0) {
+      listEl.className = "";
+      listEl.innerHTML = `<div class="empty">조건에 맞는 음식이 없어요.<br>아래 버튼으로 사진을 찍거나 음식을 추가해 보세요.</div>`;
+      return;
+    }
+    listEl.className = "list-grid";
+    listEl.innerHTML = filtered.map(item => {
+      const d = diffDays(item.expiry);
+      const b = renderBadge(d);
+      const dotCls = item.storage === "냉동" ? "dot-freezer" : item.storage === "실온" ? "dot-room" : "dot-fridge";
+      const thumbHtml = item.photoData
+        ? `<img class="photo" src="${esc(item.photoData)}" alt="">`
+        : `<span class="item-emoji" aria-hidden="true">${emojiFor(item)}</span>`;
+      const openedText = item.opened ? "개봉 후" : "개봉 전";
+      return `
+        <button class="item-row" data-id="${esc(item.id)}">
+          <div class="item-thumb">${thumbHtml}</div>
+          <div class="item-main">
+            <div class="item-title-line">
+              <span class="state-dot ${dotCls}"></span>
+              <span class="item-name">${esc(item.name)}</span>
+            </div>
+            <div class="item-meta">${esc(item.storage)} · ${openedText} · ${esc(item.expiry)}</div>
+          </div>
+          <span class="badge ${b.cls}">${b.text}</span>
+        </button>`;
+    }).join("");
+
+    listEl.querySelectorAll(".item-row").forEach(btn => {
+      btn.addEventListener("click", () => openDetail(btn.dataset.id));
+    });
+  };
+
+  // Quick food chips
+  const quickEl = document.getElementById("quickFoods");
+  quickEl.innerHTML = FOOD_DB.map(f => `<button type="button" class="q-chip" data-name="${esc(f.name)}">${esc(f.name)}</button>`).join("");
+
+  const syncFormToggles = () => {
+    document.querySelectorAll("[data-kind]").forEach(b => b.classList.toggle("active", b.dataset.kind === formState.kind));
+    document.querySelectorAll("[data-opened]").forEach(b => b.classList.toggle("active", Number(b.dataset.opened) === formState.opened));
+    document.querySelectorAll("[data-storage]").forEach(b => b.classList.toggle("active", b.dataset.storage === formState.storage));
+  };
+
+  const applyFoodHint = (hint, updateDate = true) => {
+    if (!hint) return;
+    formState.kind = hint.kind;
+    formState.storage = hint.storage;
+    formState.pic = hint.pic;
+    syncFormToggles();
+    const days = formState.opened ? hint.opened : hint.unopened;
+    if (updateDate) {
+      document.getElementById("expiryInput").value = todayStr(days);
+    }
+    const tipText = formState.opened ? hint.tipOp : hint.tipUn;
+    const altText = formState.opened ? `개봉 전: ${hint.tipUn}` : `개봉 후: ${hint.tipOp}`;
+    document.getElementById("liveTipText").textContent = `${hint.storage} 보관 · 권장 약 ${days}일 — ${tipText}`;
+    document.getElementById("liveTipSub").textContent = altText;
+  };
+
+  const openAddSheet = (existing = null) => {
+    formState.editingId = existing ? existing.id : null;
+    formState.kind = existing ? existing.kind : "신선식품";
+    formState.opened = existing ? Number(existing.opened) : 0;
+    formState.storage = existing ? existing.storage : "냉장";
+    formState.pic = existing ? (existing.pic || "salad") : "salad";
+    formState.photoData = existing ? (existing.photoData || null) : null;
+
+    document.getElementById("addTitle").textContent = existing ? "음식 수정" : "음식 등록";
+    document.getElementById("foodNameInput").value = existing ? existing.name : "";
+    document.getElementById("expiryInput").value = existing ? existing.expiry : todayStr(5);
+    document.getElementById("alertSelect").value = existing ? String(existing.alertDays ?? 3) : "3";
+    document.getElementById("photoInput").value = "";
+
+    updatePhotoPreview();
+    syncFormToggles();
+
+    if (existing) {
+      document.getElementById("liveTipText").textContent = existing.tip || `${existing.storage} 보관이 등록되어 있어요.`;
+      document.getElementById("liveTipSub").textContent = existing.tipAlt || "";
+    } else {
+      document.getElementById("liveTipText").textContent = "음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.";
+      document.getElementById("liveTipSub").textContent = "";
+    }
+    document.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", existing && existing.name.includes(c.dataset.name)));
+    document.getElementById("addScrim").classList.add("open");
+  };
+
+  const updatePhotoPreview = () => {
+    const box = document.getElementById("photoBox");
+    const oldImg = box.querySelector("img.preview");
+    if (oldImg) oldImg.remove();
+    if (formState.photoData) {
+      const img = document.createElement("img");
+      img.className = "preview";
+      img.src = formState.photoData;
+      box.insertBefore(img, box.firstChild);
+      document.getElementById("photoLabel").textContent = "다른 사진으로 바꾸기";
+    } else {
+      document.getElementById("photoLabel").textContent = "눌러서 사진 찍기 / 올리기";
+    }
+  };
+
+  const compressImageFile = (file, cb) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 480;
+        let w = img.width;
+        let h = img.height;
+        if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+        else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = () => cb(null);
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const openDetail = (id) => {
+    const raw = localStorage.getItem(PREFIX + id);
+    if (!raw) return;
+    let item;
+    try { item = JSON.parse(raw); } catch (_) { return; }
+    const d = diffDays(item.expiry);
+    const b = renderBadge(d);
+    const thumbHtml = item.photoData
+      ? `<img class="photo" src="${esc(item.photoData)}" alt="">`
+      : `<span class="item-emoji" aria-hidden="true">${emojiFor(item)}</span>`;
+    const alertLabel = Number(item.alertDays) === 0 ? "꺼짐" : `D-${item.alertDays}부터`;
+
+    const body = document.getElementById("detailBody");
+    body.innerHTML = `
+      <div class="detail-hero">
+        <div class="detail-thumb">${thumbHtml}</div>
+        <div style="min-width:0">
+          <h3 class="detail-name" id="detailName">${esc(item.name)}</h3>
+          <span class="badge ${b.cls}">${b.text}</span>
+        </div>
+      </div>
+      <div class="kv-row"><span>보관 위치</span><strong>${esc(item.storage)}</strong></div>
+      <div class="kv-row"><span>구분</span><strong>${esc(item.kind)} · ${item.opened ? "개봉 후" : "개봉 전"}</strong></div>
+      <div class="kv-row"><span>유통/소비기한</span><strong>${esc(item.expiry)}</strong></div>
+      <div class="kv-row"><span>임박 알림</span><strong>${alertLabel}</strong></div>
+      <div class="tip-panel" style="margin-top:8px">
+        <strong>보관 방법</strong>
+        <span>${esc(item.tip || `${item.storage}에 밀폐 보관하세요.`)}</span>
+        ${item.tipAlt ? `<span class="sub">${esc(item.tipAlt)}</span>` : ""}
+      </div>
+      <div class="btn-row">
+        <button class="btn-soft" id="detailEditBtn">날짜·정보 수정</button>
+        <button class="btn-danger" id="detailDelBtn">먹음 / 삭제</button>
+      </div>
+    `;
+    document.getElementById("detailScrim").classList.add("open");
+
+    document.getElementById("detailEditBtn").onclick = () => {
+      document.getElementById("detailScrim").classList.remove("open");
+      openAddSheet(item);
+    };
+    let armed = false;
+    document.getElementById("detailDelBtn").onclick = (e) => {
+      if (!armed) {
+        armed = true;
+        e.currentTarget.textContent = "한 번 더 누르면 삭제";
+        return;
+      }
+      removeItem(item.id);
+      document.getElementById("detailScrim").classList.remove("open");
+      render();
+      showToast("목록에서 지웠어요");
+    };
+  };
+
+  // Events
+  document.getElementById("heroScanBtn").addEventListener("click", () => openAddSheet(null));
+  document.getElementById("fabAddBtn").addEventListener("click", () => openAddSheet(null));
+  document.getElementById("openAddTop").addEventListener("click", () => openAddSheet(null));
+  document.getElementById("closeAddBtn").addEventListener("click", () => document.getElementById("addScrim").classList.remove("open"));
+  document.getElementById("closeDetailBtn").addEventListener("click", () => document.getElementById("detailScrim").classList.remove("open"));
+
+  document.getElementById("addScrim").addEventListener("click", (e) => {
+    if (e.target.id === "addScrim") e.currentTarget.classList.remove("open");
+  });
+  document.getElementById("detailScrim").addEventListener("click", (e) => {
+    if (e.target.id === "detailScrim") e.currentTarget.classList.remove("open");
+  });
+
+  document.querySelectorAll("#filterChips .chip, .hero-stat").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentFilter = btn.dataset.filter;
+      sessionStorage.setItem("fk:filter", currentFilter);
+      render();
+    });
+  });
+
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    currentSearch = e.target.value;
+    render();
+  });
+
+  document.getElementById("photoInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressImageFile(file, (dataUrl) => {
+      if (dataUrl) {
+        formState.photoData = dataUrl;
+        updatePhotoPreview();
+        showToast("사진을 불러왔어요! 음식을 고르면 기간을 추천해요");
+      }
+    });
+  });
+
+  quickEl.querySelectorAll(".q-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const wasActive = btn.classList.contains("active");
+      if (wasActive) {
+        btn.classList.remove("active");
+        document.getElementById("foodNameInput").value = "";
+        formState.pic = "salad";
+        document.getElementById("liveTipText").textContent = "음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.";
+        document.getElementById("liveTipSub").textContent = "";
+        return;
+      }
+      const hint = FOOD_DB.find(f => f.name === btn.dataset.name);
+      if (!hint) return;
+      document.getElementById("foodNameInput").value = hint.name;
+      quickEl.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", c === btn));
+      applyFoodHint(hint, true);
+    });
+  });
+
+  document.getElementById("foodNameInput").addEventListener("input", (e) => {
+    const val = e.target.value.trim();
+    const hint = findFoodHint(val);
+    quickEl.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", !!val && c.dataset.name === val));
+    if (hint) {
+      applyFoodHint(hint, false);
+    } else if (!val) {
+      formState.pic = "salad";
+      document.getElementById("liveTipText").textContent = "음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.";
+      document.getElementById("liveTipSub").textContent = "";
+    }
+  });
+
+  document.querySelectorAll("[data-kind]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      formState.kind = btn.dataset.kind;
+      syncFormToggles();
+    });
+  });
+
+  document.querySelectorAll("[data-opened]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      formState.opened = Number(btn.dataset.opened);
+      syncFormToggles();
+      const hint = findFoodHint(document.getElementById("foodNameInput").value);
+      if (hint) applyFoodHint(hint, true);
+    });
+  });
+
+  document.querySelectorAll("[data-storage]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      formState.storage = btn.dataset.storage;
+      syncFormToggles();
+    });
+  });
+
+  document.getElementById("saveFoodBtn").addEventListener("click", () => {
+    const name = document.getElementById("foodNameInput").value.trim();
+    const expiry = document.getElementById("expiryInput").value;
+    if (!name) {
+      document.getElementById("foodNameInput").focus();
+      showToast("음식 이름을 입력해 주세요");
+      return;
+    }
+    if (!expiry) {
+      showToast("유통기한 날짜를 선택해 주세요");
+      return;
+    }
+    const hint = findFoodHint(name);
+    const id = formState.editingId || `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const tip = hint
+      ? (formState.opened ? hint.tipOp : hint.tipUn)
+      : (formState.storage === "냉동" ? "-18℃ 이하에서 밀폐 보관하고 재냉동은 피하세요."
+        : formState.storage === "실온" ? "직사광선을 피해 서늘하고 건조한 곳에 두세요."
+        : "밀폐용기에 담아 냉장실 안쪽(0~4℃)에 보관하세요.");
+    const tipAlt = hint
+      ? (formState.opened ? `개봉 전: ${hint.tipUn}` : `개봉 후: ${hint.tipOp}`)
+      : "신선식품·개봉 후 기준은 참고용이며 이상 시 폐기해 주세요.";
+
+    saveItem({
+      id,
+      name,
+      kind: formState.kind,
+      opened: formState.opened,
+      storage: formState.storage,
+      expiry,
+      alertDays: Number(document.getElementById("alertSelect").value),
+      tip,
+      tipAlt,
+      pic: hint ? hint.pic : formState.pic,
+      photoData: formState.photoData,
+      createdAt: Date.now()
+    });
+
+    document.getElementById("addScrim").classList.remove("open");
+    render();
+    showToast(formState.editingId ? "수정했어요" : "보관 목록에 추가했어요");
+  });
+
+  seedIfNeeded();
+  render();
+})();
+</script>
+</body>
+</html>
