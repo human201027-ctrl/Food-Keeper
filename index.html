@@ -1242,7 +1242,8 @@
 
   document.querySelectorAll("#filterChips .chip, .hero-stat").forEach(btn => {
     btn.addEventListener("click", () => {
-      currentFilter = btn.dataset.filter;
+      const next = btn.dataset.filter;
+      currentFilter = (next !== "all" && currentFilter === next) ? "all" : next;
       sessionStorage.setItem("fk:filter", currentFilter);
       render();
     });

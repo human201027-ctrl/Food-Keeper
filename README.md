@@ -3,8 +3,8 @@
 냉장고 속 식품의 유통기한을 **사진과 함께 기록**하고, 먹을 때가 다가오면 한눈에 알려 주는 웹 앱입니다.
 학교 과제 제출용으로 제작한 **단일 HTML 프로토타입**이며, 아래 주소에서 바로 사용할 수 있습니다.
 
-- **배포 주소(예정):** https://human201027-ctrl.github.io/food-keeper/ — GitHub Pages에 배포하면 열리는 주소입니다.
-- **저장소(예정):** https://github.com/human201027-ctrl/food-keeper
+- **배포 주소:** https://human201027-ctrl.github.io/Food-Keeper/ — GitHub Pages에 배포하면 열리는 주소입니다.
+- **저장소:** https://github.com/human201027-ctrl/food-keeper
 
 ---
 
