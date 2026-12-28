@@ -1147,7 +1147,10 @@
   // because TensorFlow Hub/Kaggle model URLs are unreliable from browsers.
   const TFJS_URL = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";
   const MOBILENET_URL = "https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js";
-  const AI_MODEL_URL = "./models/mobilenet-v2/model.json";
+  const AI_MODEL_URLS = [
+    "https://cdn.jsdelivr.net/gh/human201027-ctrl/Food-Keeper@6f94c1f/models/mobilenet-v2/model.json",
+    "./models/mobilenet-v2/model.json"
+  ];
 
   // Recommended food database (days from today)
   const FOOD_DB = [
@@ -1584,13 +1587,24 @@
       if (!window.tf || !window.mobilenet) {
         throw new Error("TensorFlow.js 또는 MobileNet을 사용할 수 없어요.");
       }
-      // Kaggle/TFHub의 기본 URL은 브라우저에서 403이 잦아, 같은 저장소에 둔 모델을 씁니다.
-      const net = await window.mobilenet.load({
-        version: 2,
-        alpha: 1.0,
-        modelUrl: AI_MODEL_URL,
-        inputRange: [0, 1]
-      });
+      // Kaggle/TFHub의 기본 URL은 브라우저에서 403이 잦아 저장소에 모델을 직접 둡니다.
+      // 빠른 jsDelivr GitHub CDN을 먼저 쓰고, 실패하면 같은 사이트의 model.json으로 넘어갑니다.
+      let net = null;
+      let lastErr = null;
+      for (const modelUrl of AI_MODEL_URLS) {
+        try {
+          net = await window.mobilenet.load({
+            version: 2,
+            alpha: 1.0,
+            modelUrl,
+            inputRange: [0, 1]
+          });
+          break;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      if (!net) throw lastErr || new Error("AI 모델을 불러오지 못했어요.");
       aiModel = net;
       aiModelState = "ready";
       setModelStatus("ready", "AI 인식 모델 준비 완료");
@@ -1833,6 +1847,16 @@
       const preds = await net.classify(img, 8);
       if (token !== formState.analysisToken) return;
       formState.analysis = interpretPredictions(preds);
+      window.__fkLastAI = {
+        predictions: preds,
+        selected: formState.analysis.selected ? {
+          food: formState.analysis.selected.hint.name,
+          confidence: formState.analysis.selected.probability,
+          rawLabel: formState.analysis.selected.rawLabel
+        } : null,
+        candidates: formState.analysis.candidates.map(c => ({ food: c.hint.name, confidence: c.probability, rawLabel: c.rawLabel }))
+      };
+      console.info("[FoodKeeper AI]", preds);
       formState.analyzing = false;
       applyAnalysisToForm(formState.analysis);
       document.getElementById("analysisLoading").hidden = true;
@@ -1853,22 +1877,6 @@
       document.getElementById("manualEntryRow").hidden = true;
       document.getElementById("toggleEditBtn").hidden = true;
     }
-  };
-
-  const applyCandidateToForm = (candidate) => {
-    // currently only used through selectCandidate; kept for clarity
-    if (!candidate) return;
-    const hint = candidate.hint;
-    formState.kind = hint.kind;
-    formState.opened = 0;
-    formState.storage = hint.storage;
-    formState.pic = hint.pic;
-    formState.emoji = hint.emoji || null;
-    formState.dateTouched = false;
-    document.getElementById("foodNameInput").value = hint.name;
-    document.getElementById("expiryInput").value = todayStr(hint.unopened);
-    syncFormToggles();
-    renderLiveTip(hint);
   };
 
   const openAddSheet = (existing = null) => {
