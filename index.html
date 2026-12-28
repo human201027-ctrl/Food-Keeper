@@ -1139,6 +1139,11 @@
 
 <script>
 (() => {
+  // QA hook: keeps uncaught browser errors in one place for verification.
+  window.__fkErrors = window.__fkErrors || [];
+  window.addEventListener("error", (e) => window.__fkErrors.push(e.message || "script error"));
+  window.addEventListener("unhandledrejection", (e) => window.__fkErrors.push(String(e.reason || "unhandled rejection")));
+
   const PREFIX = "fk:item:";
   const META_SEEDED = "fk:seeded_v1";
 
@@ -1526,6 +1531,24 @@
     }
   };
 
+  const syncResultCardWithForm = () => {
+    const a = formState.analysis;
+    if (!a || !a.selected) return;
+    if (document.getElementById("foodNameInput").value.trim() !== a.selected.hint.name) return;
+    const h = a.selected.hint;
+    const pill = document.getElementById("aiStoragePill");
+    pill.dataset.storage = formState.storage;
+    pill.textContent = `${formState.storage} 보관`;
+    const dateStr = document.getElementById("expiryInput").value;
+    const days = diffDays(dateStr);
+    document.getElementById("aiExpiryText").textContent = days > 0
+      ? `${days}일 후 · ${dateStr}까지`
+      : days === 0 ? `오늘까지 · ${dateStr}` : `${dateStr}까지`;
+    document.getElementById("aiTip").textContent = formState.storage === h.storage
+      ? (formState.opened ? h.tipOp : h.tipUn)
+      : storageTipFor(formState.storage);
+  };
+
   const applyFoodHint = (hint, updateDate = true, keepLocation = false) => {
     if (!hint) return;
     if (!keepLocation) {
@@ -1540,6 +1563,7 @@
       document.getElementById("expiryInput").value = todayStr(days);
     }
     renderLiveTip(hint);
+    syncResultCardWithForm();
   };
 
   // ---------------------------------------------------------------------------
@@ -2155,10 +2179,19 @@
       formState.emoji = null;
       renderLiveTip(null);
     }
+    if (formState.analysis && formState.analysis.selected) {
+      const matches = val === formState.analysis.selected.hint.name;
+      document.getElementById("aiResultCard").hidden = !matches;
+      if (matches) syncResultCardWithForm();
+    }
   });
 
-  document.getElementById("expiryInput").addEventListener("input", () => { formState.dateTouched = true; });
-  document.getElementById("expiryInput").addEventListener("change", () => { formState.dateTouched = true; });
+  const onExpiryChanged = () => {
+    formState.dateTouched = true;
+    syncResultCardWithForm();
+  };
+  document.getElementById("expiryInput").addEventListener("input", onExpiryChanged);
+  document.getElementById("expiryInput").addEventListener("change", onExpiryChanged);
 
   document.querySelectorAll("[data-kind]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -2178,6 +2211,7 @@
       } else {
         renderLiveTip(null);
       }
+      syncResultCardWithForm();
     });
   });
 
@@ -2187,6 +2221,7 @@
       syncFormToggles();
       const hint = findFoodHint(document.getElementById("foodNameInput").value);
       renderLiveTip(hint);
+      syncResultCardWithForm();
     });
   });
 
