@@ -25,6 +25,8 @@
     --red-bg: #FDECEC;
     --blue: #1D5FA7;
     --blue-bg: #EAF2FC;
+    --indigo: #4F46E5;
+    --indigo-bg: #ECEBFF;
     --radius-card: 20px;
     --radius-in: 12px;
     --shadow-sheet: 0 8px 28px rgb(0 0 0 / .16);
@@ -48,11 +50,14 @@
       --red-bg: rgb(255 120 117 / .16);
       --blue: #6DB3F8;
       --blue-bg: rgb(109 179 248 / .16);
+      --indigo: #A5B4FC;
+      --indigo-bg: rgb(165 180 252 / .16);
       --shadow-sheet: 0 8px 28px rgb(0 0 0 / .45);
     }
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body {
     margin: 0;
     padding: 0;
@@ -349,7 +354,7 @@
     flex-shrink: 0;
   }
   .dot-fridge { background: var(--blue); }
-  .dot-freezer { background: #4F46E5; }
+  .dot-freezer { background: var(--indigo); }
   .dot-room { background: var(--amber); }
   .item-meta {
     font-size: 12px;
@@ -586,26 +591,191 @@
     white-space: nowrap;
   }
 
-  .quick-grid {
+  /* AI photo scan */
+  .scan-intro { display: flex; flex-direction: column; gap: 10px; }
+  .photo-box { min-height: 136px; }
+  .photo-empty strong { font-size: 15px; font-weight: 700; color: var(--text); }
+  .photo-empty .photo-hint { max-width: 280px; line-height: 1.45; }
+  .scan-privacy {
     display: flex;
-    flex-wrap: wrap;
+    align-items: flex-start;
     gap: 6px;
+    margin: 0;
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 1.45;
   }
-  .q-chip {
+  .scan-privacy .glyph { width: 14px; height: 14px; margin-top: 2px; }
+  .ai-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--faint);
+    flex-shrink: 0;
+  }
+  .ai-status.is-loading .status-dot {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--fill-strong);
+    border-top-color: var(--blue);
+    background: transparent;
+    animation: fk-spin .8s linear infinite;
+  }
+  .ai-status.is-ready .status-dot { background: var(--green); }
+  .ai-status.is-error { background: var(--amber-bg); color: var(--amber); }
+  .ai-status.is-error .status-dot { background: currentColor; }
+  @keyframes fk-spin { to { transform: rotate(360deg); } }
+
+  .analysis-loading, .analysis-error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--fill);
+  }
+  .analysis-loading strong { display: block; font-size: 14px; }
+  .analysis-loading span { display: block; margin-top: 2px; font-size: 12px; color: var(--quiet); line-height: 1.4; }
+  .analysis-error {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .analysis-error strong { font-size: 14px; }
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--fill-strong);
+    border-top-color: var(--key);
+    border-radius: 999px;
+    animation: fk-spin .8s linear infinite;
+    flex-shrink: 0;
+  }
+
+  .ai-result {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 18px;
+    background: var(--fill);
+  }
+  .ai-result-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ai-kicker { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .confidence-pill {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--green-bg);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .confidence-pill.low { background: var(--amber-bg); color: var(--amber); }
+  .ai-identity { display: flex; align-items: center; gap: 12px; }
+  .ai-emoji {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--card);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .ai-eyebrow { margin: 0 0 2px; font-size: 12px; color: var(--quiet); }
+  .ai-name { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; }
+  .ai-recommend { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .storage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .storage-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+  .storage-pill[data-storage="냉장"] { background: var(--blue-bg); color: var(--blue); }
+  .storage-pill[data-storage="냉동"] { background: var(--indigo-bg); color: var(--indigo); }
+  .storage-pill[data-storage="실온"] { background: var(--amber-bg); color: var(--amber); }
+  .ai-expiry { display: flex; flex-direction: column; gap: 1px; }
+  .ai-expiry span { font-size: 11px; color: var(--quiet); }
+  .ai-expiry strong { font-size: 14px; font-weight: 700; }
+  .ai-tip {
+    margin: 0;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--card);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .ai-alt { display: flex; flex-direction: column; gap: 7px; }
+  .ai-alt-label { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .ai-alt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .alt-chip {
     min-height: 36px;
     padding: 0 11px;
-    border: 0;
+    border: 1px solid var(--fill-strong);
     border-radius: 999px;
-    background: var(--fill);
+    background: var(--card);
     color: var(--text);
     font-family: inherit;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     cursor: pointer;
     transition: transform 120ms ease-out;
   }
-  .q-chip:active { transform: scale(.96); }
-  .q-chip.active { background: var(--key); color: var(--on-key); }
+  .alt-chip:active { transform: scale(.96); }
+  .alt-chip small { font-size: 11px; font-weight: 500; color: var(--quiet); }
+  .link-btn {
+    align-self: flex-start;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--blue);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .link-btn:active { opacity: .65; }
+  .manual-entry { display: flex; justify-content: center; margin-top: 10px; }
+  .manual-entry .link-btn { align-self: auto; color: var(--quiet); font-weight: 600; }
+  .edit-fields { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--fill-strong); }
+  .save-area { margin-top: 4px; }
 
   .seg {
     display: grid;
@@ -800,7 +970,7 @@
 
   <div class="notice">
     <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-    <span>현재 프로토타입은 사진 미리보기 + 품목별 권장 보관 기간 자동 계산으로 동작해요. 신선식품·개봉 후 기준은 참고용이며, 냄새·색·곰팡이 이상 시 꼭 폐기해 주세요.</span>
+    <span>사진을 찍으면 브라우저 안에서 AI(MobileNet)가 식재료와 보관 위치를 추천해요. 신선식품·개봉 후 기준은 참고용이며, 냄새·색·곰팡이 이상 시 꼭 폐기해 주세요.</span>
   </div>
 
   <p class="foot-note">입력한 식품 정보는 이 브라우저에만 저장돼요.</p>
@@ -817,18 +987,18 @@
 <div class="scrim" id="addScrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="addTitle">음식 등록</h2>
+      <h2 class="sheet-title" id="addTitle">사진으로 음식 등록</h2>
       <button class="icon-btn" id="closeAddBtn" aria-label="닫기">
         <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
 
-    <div class="field">
-      <label>음식 사진</label>
+    <div class="scan-intro">
       <div class="photo-box" id="photoBox">
         <div class="photo-empty">
-          <svg class="glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          <span class="photo-hint">라벨의 날짜가 잘 보이게 찍어 주세요</span>
+          <svg class="glyph" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <strong>음식 사진을 찍어 주세요</strong>
+          <span class="photo-hint">사진을 찍으면 AI가 식재료와 보관 방법을 자동으로 알려드려요</span>
         </div>
       </div>
       <div class="photo-actions">
@@ -843,61 +1013,112 @@
           <span>앨범에서 고르기</span>
         </label>
       </div>
-    </div>
-
-    <div class="field">
-      <label>자주 쓰는 음식 빠른 선택</label>
-      <div class="quick-grid" id="quickFoods"></div>
-    </div>
-
-    <div class="field">
-      <label for="foodNameInput">음식 이름</label>
-      <input class="input" id="foodNameInput" type="text" placeholder="예: 서울우유 1L, 방울토마토">
-    </div>
-
-    <div class="field">
-      <label>종류 · 상태</label>
-      <div class="seg" style="margin-bottom:8px">
-        <button type="button" class="seg-btn active" data-kind="신선식품">신선식품</button>
-        <button type="button" class="seg-btn" data-kind="포장식품">포장식품 (라벨)</button>
+      <div class="ai-status" id="modelStatus" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="modelStatusText">AI 인식 모델을 준비하고 있어요...</span>
       </div>
-      <div class="seg">
-        <button type="button" class="seg-btn active" data-opened="0">개봉 전</button>
-        <button type="button" class="seg-btn" data-opened="1">개봉 후</button>
+      <p class="scan-privacy">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span>사진은 기기 안에서만 분석되고 서버로 전송되지 않아요.</span>
+      </p>
+    </div>
+
+    <div class="analysis-loading" id="analysisLoading" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <div>
+        <strong>AI가 사진을 분석하고 있어요</strong>
+        <span>식재료와 알맞은 보관 위치를 찾는 중이에요. 최초 1회는 조금 더 걸릴 수 있어요.</span>
       </div>
     </div>
 
-    <div class="field">
-      <label>보관 위치</label>
-      <div class="seg-3" id="storageSeg">
-        <button type="button" class="seg-btn active" data-storage="냉장">냉장</button>
-        <button type="button" class="seg-btn" data-storage="냉동">냉동</button>
-        <button type="button" class="seg-btn" data-storage="실온">실온</button>
+    <div class="analysis-error" id="analysisError" role="alert" hidden>
+      <strong>사진을 분석하지 못했어요</strong>
+      <span id="analysisErrorText">인터넷 연결을 확인한 뒤 사진을 다시 선택해 주세요. 지금은 직접 입력으로도 등록할 수 있어요.</span>
+    </div>
+
+    <section class="ai-result" id="aiResultCard" hidden aria-live="polite">
+      <div class="ai-result-top">
+        <span class="ai-kicker">AI 인식 결과</span>
+        <span class="confidence-pill" id="aiConfidence"></span>
+      </div>
+      <div class="ai-identity">
+        <span class="ai-emoji" id="aiEmoji" aria-hidden="true">🍽️</span>
+        <div>
+          <p class="ai-eyebrow" id="aiEyebrow">이 식재료는</p>
+          <h3 class="ai-name" id="aiName"></h3>
+        </div>
+      </div>
+      <div class="ai-recommend" id="aiRecommend">
+        <span class="storage-pill" id="aiStoragePill" data-storage="냉장">냉장 보관</span>
+        <div class="ai-expiry">
+          <span>권장 소비기한</span>
+          <strong id="aiExpiryText"></strong>
+        </div>
+      </div>
+      <p class="ai-tip" id="aiTip"></p>
+      <div class="ai-alt" id="aiAltWrap" hidden>
+        <span class="ai-alt-label">혹시 이건가요?</span>
+        <div class="ai-alt-chips" id="aiAltChips"></div>
+      </div>
+      <button type="button" class="link-btn" id="toggleEditBtn">이름 · 보관 정보 직접 수정</button>
+    </section>
+
+    <div class="manual-entry" id="manualEntryRow">
+      <button type="button" class="link-btn" id="manualToggleBtn">사진 없이 직접 입력하기</button>
+    </div>
+
+    <div class="edit-fields" id="editFields" hidden>
+      <div class="field">
+        <label for="foodNameInput">음식 이름</label>
+        <input class="input" id="foodNameInput" type="text" placeholder="예: 서울우유 1L, 방울토마토">
+      </div>
+
+      <div class="field">
+        <label>종류 · 상태</label>
+        <div class="seg" style="margin-bottom:8px">
+          <button type="button" class="seg-btn active" data-kind="신선식품">신선식품</button>
+          <button type="button" class="seg-btn" data-kind="포장식품">포장식품 (라벨)</button>
+        </div>
+        <div class="seg">
+          <button type="button" class="seg-btn active" data-opened="0">개봉 전</button>
+          <button type="button" class="seg-btn" data-opened="1">개봉 후</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>보관 위치</label>
+        <div class="seg-3" id="storageSeg">
+          <button type="button" class="seg-btn active" data-storage="냉장">냉장</button>
+          <button type="button" class="seg-btn" data-storage="냉동">냉동</button>
+          <button type="button" class="seg-btn" data-storage="실온">실온</button>
+        </div>
+      </div>
+
+      <div class="tip-panel" id="liveTipPanel">
+        <strong>권장 보관 안내</strong>
+        <span id="liveTipText">음식 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.</span>
+        <span class="sub" id="liveTipSub"></span>
+      </div>
+
+      <div class="field">
+        <label for="expiryInput">유통기한 / 소비기한 (직접 수정 가능)</label>
+        <input class="input" id="expiryInput" type="date">
+      </div>
+
+      <div class="field">
+        <label for="alertSelect">만료 임박 알림</label>
+        <select class="select" id="alertSelect">
+          <option value="3">D-3 · D-1 알림</option>
+          <option value="1">D-1만 알림</option>
+          <option value="7">D-7 · D-3 · D-1 알림</option>
+          <option value="0">알림 끔</option>
+        </select>
       </div>
     </div>
 
-    <div class="tip-panel" id="liveTipPanel">
-      <strong>권장 보관 안내</strong>
-      <span id="liveTipText">음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.</span>
-      <span class="sub" id="liveTipSub"></span>
+    <div class="save-area" id="saveArea" hidden>
+      <button class="btn-primary" id="saveFoodBtn">보관 목록에 저장</button>
     </div>
-
-    <div class="field">
-      <label for="expiryInput">유통기한 / 소비기한 (직접 수정 가능)</label>
-      <input class="input" id="expiryInput" type="date">
-    </div>
-
-    <div class="field">
-      <label for="alertSelect">만료 임박 알림</label>
-      <select class="select" id="alertSelect">
-        <option value="3">D-3 · D-1 알림</option>
-        <option value="1">D-1만 알림</option>
-        <option value="7">D-7 · D-3 · D-1 알림</option>
-        <option value="0">알림 끔</option>
-      </select>
-    </div>
-
-    <button class="btn-primary" id="saveFoodBtn">저장하기</button>
   </div>
 </div>
 
@@ -921,45 +1142,138 @@
   const PREFIX = "fk:item:";
   const META_SEEDED = "fk:seeded_v1";
 
+  // Free, browser-only image recognition: TensorFlow.js + MobileNet V2.
+  // Code comes from jsDelivr; the model weights are self-hosted in this repo
+  // because TensorFlow Hub/Kaggle model URLs are unreliable from browsers.
+  const TFJS_URL = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";
+  const MOBILENET_URL = "https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js";
+  const AI_MODEL_URL = "./models/mobilenet-v2/model.json";
+
   // Recommended food database (days from today)
   const FOOD_DB = [
-    { name: "우유", kind: "포장식품", storage: "냉장", unopened: 10, opened: 4, pic: "coffee-croissant", tipUn: "냉장실 문 쪽 대신 온도 변화 적은 안쪽 선반(0~4℃)에 두세요.", tipOp: "입구를 꽉 닫아 냉장 안쪽에 두고 3~5일 안에 마시는 게 좋아요." },
-    { name: "계란", kind: "신선식품", storage: "냉장", unopened: 21, opened: 14, pic: "fridge", tipUn: "둥근 쪽이 위로 가도록 종이팩째 냉장 안쪽에 보관하세요. 씻어서 두지 마세요.", tipOp: "껍질이 깨진 계란은 밀폐해 당일~다음 날 안에 익혀 드세요." },
-    { name: "닭가슴살", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", tipUn: "바로 먹을 분량은 냉장, 2일 넘게 둘 거라면 1회분씩 소분해 냉동하세요.", tipOp: "포장을 뜯었다면 밀폐 후 1~2일 내 조리하거나 즉시 냉동하세요." },
-    { name: "소고기·돼지고기", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", tipUn: "키친타월로 핏물을 가볍게 닦고 랩핑·밀폐해 냉장 칸 가장 아래에 두세요.", tipOp: "남은 고기는 1회분씩 밀폐해 냉동(약 30~60일)하는 게 안전해요." },
-    { name: "두부", kind: "포장식품", storage: "냉장", unopened: 10, opened: 2, pic: "salad", tipUn: "개봉 전에는 냉장 보관하고 라벨의 소비기한을 따르세요.", tipOp: "깨끗한 물에 잠기도록 밀폐해 냉장하고 매일 물을 갈아 1~2일 내 드세요." },
-    { name: "방울토마토", kind: "신선식품", storage: "냉장", unopened: 7, opened: 5, pic: "vegetables", tipUn: "꼭지를 떼고 키친타월을 깐 밀폐용기에 넣어 냉장하면 오래가요.", tipOp: "씻은 뒤엔 물기를 완전히 말려 냉장하세요." },
-    { name: "상추·쌈채소", kind: "신선식품", storage: "냉장", unopened: 5, opened: 4, pic: "vegetables", tipUn: "키친타월로 감싸 지퍼백에 넣고 숨구멍을 살짝 둬 세워 보관하세요.", tipOp: "씻어 둔 잎채소는 물기를 빼고 키친타월을 깔아 빨리 드세요." },
-    { name: "사과", kind: "신선식품", storage: "냉장", unopened: 21, opened: 3, pic: "fruit-basket", tipUn: "에틸렌 가스가 나와 다른 과일을 빨리 익게 하니 따로 봉투에 담아 냉장하세요.", tipOp: "자른 사과는 레몬즙이나 소금물에 살짝 적셔 밀폐 후 냉장하세요." },
-    { name: "바나나", kind: "신선식품", storage: "실온", unopened: 5, opened: 3, pic: "fruit-basket", tipUn: "냉장에 넣으면 껍질이 검게 변해요. 꼭지를 랩으로 감싸 실온에 걸어 두세요.", tipOp: "너무 익으면 껍질을 벗겨 1회분씩 밀폐해 냉동(스무디용)하세요." },
-    { name: "딸기", kind: "신선식품", storage: "냉장", unopened: 4, opened: 2, pic: "fruit-basket", tipUn: "씻지 말고 키친타월 깐 용기에 겹치지 않게 담아 냉장하세요.", tipOp: "먹기 직전에 씻고 꼭지를 떼세요." },
-    { name: "식빵", kind: "포장식품", storage: "실온", unopened: 5, opened: 3, pic: "coffee-croissant", tipUn: "3일 안에 먹을 건 실온, 그 이상은 냉장(딱딱해짐) 대신 1~2장씩 밀봉 냉동하세요.", tipOp: "공기를 빼고 밀봉해 실온 2~3일, 장기 보관은 냉동하세요." },
-    { name: "요거트", kind: "포장식품", storage: "냉장", unopened: 14, opened: 4, pic: "fridge", tipUn: "온도 변화 적은 냉장 안쪽에 세워서 보관하세요.", tipOp: "깨끗한 숟가락을 쓰고 뚜껑을 닫아 3~5일 내 드세요." },
-    { name: "김치", kind: "포장식품", storage: "냉장", unopened: 60, opened: 30, pic: "cooking-pot", tipUn: "국물에 잠기도록 꾹 눌러 공기를 차단하고 김치냉장고·냉장 안쪽에 두세요.", tipOp: "위생적으로 덜어 쓰고 봉지·밀폐용기 윗부분을 꼭 닫아 두세요." },
-    { name: "냉동만두", kind: "포장식품", storage: "냉동", unopened: 180, opened: 60, pic: "cooking-pot", tipUn: "-18℃ 이하 냉동실 안쪽에 평평하게 보관하세요.", tipOp: "지퍼백이나 클립으로 공기를 빼고 밀봉해 다시 얼리지 않도록 바로 넣으세요." }
+    { name: "우유", kind: "포장식품", storage: "냉장", unopened: 10, opened: 4, pic: "coffee-croissant", emoji: "🥛", tipUn: "냉장실 문 쪽 대신 온도 변화 적은 안쪽 선반(0~4℃)에 두세요.", tipOp: "입구를 꽉 닫아 냉장 안쪽에 두고 3~5일 안에 마시는 게 좋아요." },
+    { name: "계란", kind: "신선식품", storage: "냉장", unopened: 21, opened: 14, pic: "fridge", emoji: "🥚", tipUn: "둥근 쪽이 위로 가도록 종이팩째 냉장 안쪽에 보관하세요. 씻어서 두지 마세요.", tipOp: "껍질이 깨진 계란은 밀폐해 당일~다음 날 안에 익혀 드세요." },
+    { name: "닭가슴살", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🍗", tipUn: "바로 먹을 분량은 냉장, 2일 넘게 둘 거라면 1회분씩 소분해 냉동하세요.", tipOp: "포장을 뜯었다면 밀폐 후 1~2일 내 조리하거나 즉시 냉동하세요." },
+    { name: "소고기·돼지고기", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🥩", tipUn: "키친타월로 핏물을 가볍게 닦고 랩핑·밀폐해 냉장 칸 가장 아래에 두세요.", tipOp: "남은 고기는 1회분씩 밀폐해 냉동(약 30~60일)하는 게 안전해요." },
+    { name: "두부", kind: "포장식품", storage: "냉장", unopened: 10, opened: 2, pic: "salad", emoji: "🧈", tipUn: "개봉 전에는 냉장 보관하고 라벨의 소비기한을 따르세요.", tipOp: "깨끗한 물에 잠기도록 밀폐해 냉장하고 매일 물을 갈아 1~2일 내 드세요." },
+    { name: "방울토마토", kind: "신선식품", storage: "냉장", unopened: 7, opened: 5, pic: "vegetables", emoji: "🍅", tipUn: "꼭지를 떼고 키친타월을 깐 밀폐용기에 넣어 냉장하면 오래가요.", tipOp: "씻은 뒤엔 물기를 완전히 말려 냉장하세요." },
+    { name: "상추·쌈채소", kind: "신선식품", storage: "냉장", unopened: 5, opened: 4, pic: "vegetables", emoji: "🥬", tipUn: "키친타월로 감싸 지퍼백에 넣고 숨구멍을 살짝 둬 세워 보관하세요.", tipOp: "씻어 둔 잎채소는 물기를 빼고 키친타월을 깔아 빨리 드세요." },
+    { name: "사과", kind: "신선식품", storage: "냉장", unopened: 21, opened: 3, pic: "fruit-basket", emoji: "🍎", tipUn: "에틸렌 가스가 나와 다른 과일을 빨리 익게 하니 따로 봉투에 담아 냉장하세요.", tipOp: "자른 사과는 레몬즙이나 소금물에 살짝 적셔 밀폐 후 냉장하세요." },
+    { name: "바나나", kind: "신선식품", storage: "실온", unopened: 5, opened: 3, pic: "fruit-basket", emoji: "🍌", tipUn: "냉장에 넣으면 껍질이 검게 변해요. 꼭지를 랩으로 감싸 실온에 걸어 두세요.", tipOp: "너무 익으면 껍질을 벗겨 1회분씩 밀폐해 냉동(스무디용)하세요." },
+    { name: "딸기", kind: "신선식품", storage: "냉장", unopened: 4, opened: 2, pic: "fruit-basket", emoji: "🍓", tipUn: "씻지 말고 키친타월 깐 용기에 겹치지 않게 담아 냉장하세요.", tipOp: "먹기 직전에 씻고 꼭지를 떼세요." },
+    { name: "식빵", kind: "포장식품", storage: "실온", unopened: 5, opened: 3, pic: "coffee-croissant", emoji: "🍞", tipUn: "3일 안에 먹을 건 실온, 그 이상은 냉장(딱딱해짐) 대신 1~2장씩 밀봉 냉동하세요.", tipOp: "공기를 빼고 밀봉해 실온 2~3일, 장기 보관은 냉동하세요." },
+    { name: "요거트", kind: "포장식품", storage: "냉장", unopened: 14, opened: 4, pic: "fridge", emoji: "🥣", tipUn: "온도 변화 적은 냉장 안쪽에 세워서 보관하세요.", tipOp: "깨끗한 숟가락을 쓰고 뚜껑을 닫아 3~5일 내 드세요." },
+    { name: "김치", kind: "포장식품", storage: "냉장", unopened: 60, opened: 30, pic: "cooking-pot", emoji: "🌶️", tipUn: "국물에 잠기도록 꾹 눌러 공기를 차단하고 김치냉장고·냉장 안쪽에 두세요.", tipOp: "위생적으로 덜어 쓰고 봉지·밀폐용기 윗부분을 꼭 닫아 두세요." },
+    { name: "만두", kind: "포장식품", storage: "냉동", unopened: 180, opened: 60, pic: "cooking-pot", emoji: "🥟", tipUn: "-18℃ 이하 냉동실 안쪽에 평평하게 보관하세요.", tipOp: "지퍼백이나 클립으로 공기를 빼고 밀봉해 다시 얼리지 않도록 바로 넣으세요." },
+
+    // Fruits
+    { name: "오렌지", kind: "신선식품", storage: "냉장", unopened: 14, opened: 3, pic: "fruit-basket", emoji: "🍊", tipUn: "통째로는 서늘한 실온도 괜찮지만, 오래 두려면 냉장 보관하세요.", tipOp: "껍질을 벗기거나 자른 뒤에는 밀폐해 냉장하고 2~3일 안에 드세요." },
+    { name: "레몬", kind: "신선식품", storage: "냉장", unopened: 21, opened: 7, pic: "fruit-basket", emoji: "🍋", tipUn: "키친타월에 싸서 지퍼백에 넣어 냉장하면 수분이 덜 빠져요.", tipOp: "자른 면을 랩으로 감싸 냉장하고 일주일 안에 드세요." },
+    { name: "라임", kind: "신선식품", storage: "냉장", unopened: 14, opened: 5, pic: "fruit-basket", emoji: "🍋", tipUn: "키친타월에 싸서 밀폐 용기에 담아 냉장하세요.", tipOp: "자른 면을 감싸 냉장하고 5일 안에 드세요." },
+    { name: "파인애플", kind: "신선식품", storage: "실온", unopened: 5, opened: 2, pic: "fruit-basket", emoji: "🍍", tipUn: "통째로는 직사광선을 피해 실온에 두고, 자르면 밀폐해 냉장하세요.", tipOp: "자른 파인애플은 국물째 밀폐용기에 담아 냉장하고 2~3일 안에 드세요." },
+    { name: "석류", kind: "신선식품", storage: "실온", unopened: 7, opened: 2, pic: "fruit-basket", emoji: "🍎", tipUn: "통째로는 서늘한 실온에 두고, 알을 떼어낸 뒤에는 냉장하세요.", tipOp: "껍질을 까서 밀폐용기에 담아 냉장하고 2일 안에 드세요." },
+    { name: "무화과", kind: "신선식품", storage: "냉장", unopened: 5, opened: 1, pic: "fruit-basket", emoji: "🍇", tipUn: "물기가 닿지 않게 키친타월을 깐 용기에 담아 냉장하세요.", tipOp: "자른 면을 감싸 냉장하고 가급적 하루 안에 드세요." },
+    { name: "커스터드 애플", kind: "신선식품", storage: "냉장", unopened: 5, opened: 1, pic: "fruit-basket", emoji: "🍈", tipUn: "단단하면 실온에서 하루 이틀 후숙한 뒤 냉장하세요.", tipOp: "자른 과육은 씨를 빼고 밀폐해 냉장하며 하루 안에 드세요." },
+    { name: "잭프루트", kind: "신선식품", storage: "냉장", unopened: 5, opened: 2, pic: "fruit-basket", emoji: "🍈", tipUn: "익은 열매는 냉장 보관하고 껍질을 벗긴 과육은 밀폐하세요.", tipOp: "과육을 밀폐용기에 담아 냉장하고 2일 안에 드세요." },
+    { name: "토마토", kind: "신선식품", storage: "냉장", unopened: 7, opened: 3, pic: "vegetables", emoji: "🍅", tipUn: "꼭지를 떼고 키친타월을 깐 용기에 담아 냉장하세요.", tipOp: "자른 토마토는 단면을 감싸 냉장하고 2~3일 안에 드세요." },
+
+    // Vegetables
+    { name: "브로콜리", kind: "신선식품", storage: "냉장", unopened: 7, opened: 3, pic: "vegetables", emoji: "🥦", tipUn: "씻지 말고 키친타월로 감싸 지퍼백에 넣어 냉장하세요.", tipOp: "데쳐서 밀폐 냉장하면 2~3일, 남으면 소분 냉동하세요." },
+    { name: "콜리플라워", kind: "신선식품", storage: "냉장", unopened: 10, opened: 4, pic: "vegetables", emoji: "🥬", tipUn: "키친타월로 감싸 지퍼백에 넣고 냉장하세요.", tipOp: "자른 면을 랩으로 덮어 밀폐하고 4일 안에 드세요." },
+    { name: "양배추", kind: "신선식품", storage: "냉장", unopened: 21, opened: 7, pic: "vegetables", emoji: "🥬", tipUn: "통째로는 신문지나 키친타월로 감싸 냉장하세요.", tipOp: "자른 면을 랩으로 덮어 밀폐해 두고 일주일 안에 드세요." },
+    { name: "파프리카", kind: "신선식품", storage: "냉장", unopened: 10, opened: 5, pic: "vegetables", emoji: "🫑", tipUn: "씻지 말고 키친타월을 깐 밀폐용기에 담아 냉장하세요.", tipOp: "자른 면을 랩으로 덮어 냉장하고 4~5일 안에 드세요." },
+    { name: "오이", kind: "신선식품", storage: "냉장", unopened: 7, opened: 3, pic: "vegetables", emoji: "🥒", tipUn: "키친타월로 감싸 지퍼백에 넣어 냉장하세요.", tipOp: "자른 오이는 단면을 랩으로 덮어 냉장하고 2~3일 안에 드세요." },
+    { name: "애호박", kind: "신선식품", storage: "냉장", unopened: 7, opened: 3, pic: "vegetables", emoji: "🥒", tipUn: "키친타월로 감싸 지퍼백에 넣어 냉장하세요.", tipOp: "자른 면을 랩으로 덮어 냉장하고 2~3일 안에 드세요." },
+    { name: "버섯", kind: "신선식품", storage: "냉장", unopened: 5, opened: 3, pic: "vegetables", emoji: "🍄", tipUn: "종이봉투나 키친타월에 싸서 냉장하세요. 비닐에 밀봉하면 물러져요.", tipOp: "남은 버섯은 키친타월을 깐 용기에 담아 냉장하고 2~3일 안에 드세요." },
+    { name: "아티초크", kind: "신선식품", storage: "냉장", unopened: 7, opened: 3, pic: "vegetables", emoji: "🥬", tipUn: "비닐봉지에 넣어 냉장실 야채 칸에 보관하세요.", tipOp: "데친 뒤에는 물기를 빼고 밀폐 냉장해 3일 안에 드세요." },
+    { name: "호박", kind: "신선식품", storage: "실온", unopened: 14, opened: 5, pic: "vegetables", emoji: "🎃", tipUn: "단단한 통호박은 서늘한 실온에 두고, 자르면 랩으로 덮어 냉장하세요.", tipOp: "자른 호박은 씨를 털고 랩으로 밀봉해 냉장하고 5일 안에 드세요." },
+    { name: "단호박", kind: "신선식품", storage: "실온", unopened: 14, opened: 5, pic: "vegetables", emoji: "🎃", tipUn: "통째로는 서늘하고 그늘진 실온에 두고, 자르면 랩으로 덮어 냉장하세요.", tipOp: "자른 단호박은 씨를 털고 밀봉해 냉장하며 5일 안에 드세요." },
+    { name: "감자", kind: "신선식품", storage: "실온", unopened: 14, opened: 2, pic: "vegetables", emoji: "🥔", tipUn: "빛이 들지 않는 서늘한 곳에 종이봉투째 보관하세요. 냉장은 당분이 늘어요.", tipOp: "자른 감자는 물에 담아 냉장하고 1~2일 안에 조리하세요." },
+    { name: "감자 요리", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🥔", tipUn: "으깬 감자 요리는 수분이 많아 냉장 보관하고 빨리 드세요.", tipOp: "깨끗한 숟가락으로 덜어 밀폐 후 2일 안에 데워 드세요." },
+    { name: "옥수수", kind: "신선식품", storage: "냉장", unopened: 5, opened: 2, pic: "vegetables", emoji: "🌽", tipUn: "껍질을 벗기지 않고 키친타월로 감싸 냉장하세요.", tipOp: "삶은 옥수수는 밀폐해 냉장하고 2일 안에 드세요." },
+
+    // Dairy, eggs, frozen treats
+    { name: "아이스크림", kind: "포장식품", storage: "냉동", unopened: 90, opened: 30, pic: "fridge", emoji: "🍦", tipUn: "-18℃ 이하 냉동실 안쪽에 두고 꺼냈다 넣기를 줄이세요.", tipOp: "표면이 녹았으면 다시 얼리지 말고 밀폐해 냉동하세요." },
+    { name: "에그노그", kind: "포장식품", storage: "냉장", unopened: 3, opened: 1, pic: "coffee-croissant", emoji: "🥛", tipUn: "차게 유지해 냉장 안쪽에 세워 두세요.", tipOp: "입구를 닫아 냉장하고 하루 안에 마시는 게 좋아요." },
+
+    // Bread, meals, prepared foods
+    { name: "베이글", kind: "포장식품", storage: "실온", unopened: 5, opened: 3, pic: "coffee-croissant", emoji: "🥯", tipUn: "당일~3일 안에 먹을 건 실온, 그 이상은 썰어서 냉동하세요.", tipOp: "공기를 빼고 밀봉해 실온 2~3일 안에 드세요." },
+    { name: "프레첼", kind: "포장식품", storage: "실온", unopened: 7, opened: 3, pic: "coffee-croissant", emoji: "🥨", tipUn: "방습을 막도록 밀봉해 직사광선 없는 실온에 두세요.", tipOp: "밀봉해 실온 2~3일 안에 드세요. 오래 두려면 냉동하세요." },
+    { name: "빵 반죽", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "coffee-croissant", emoji: "🍞", tipUn: "밀봉해 냉장하면 효모 발효가 천천히 진행돼요.", tipOp: "공기에 닿지 않게 랩이나 밀폐용기에 담아 냉장하세요." },
+    { name: "빵", kind: "포장식품", storage: "실온", unopened: 5, opened: 3, pic: "coffee-croissant", emoji: "🍞", tipUn: "3일 안에 먹을 건 실온, 그 이상은 슬라이스해 냉동하세요.", tipOp: "공기를 빼고 밀봉해 실온 2~3일 안에 드세요." },
+    { name: "피자", kind: "포장식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🍕", tipUn: "냉장 피자는 라벨 소비기한을 우선 확인하고 냉장 보관하세요.", tipOp: "먹을 만큼 덜고 남은 피자는 밀폐해 냉장하고 2일 안에 드세요." },
+    { name: "부리토", kind: "포장식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🌯", tipUn: "통째로 밀봉해 냉장하고 라벨 소비기한 안에 드세요.", tipOp: "자른 면을 감싸 냉장하고 하루~이틀 안에 데워 드세요." },
+    { name: "샌드위치", kind: "포장식품", storage: "냉장", unopened: 2, opened: 1, pic: "salad", emoji: "🥪", tipUn: "야채와 소스가 많으면 냉장 보관하고 당일에 드세요.", tipOp: "먹는 만큼 덜어내고 남은 건 밀폐 냉장해 하루 안에 드세요." },
+    { name: "핫도그", kind: "포장식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🌭", tipUn: "포장을 뜯지 않은 핫도그는 라벨대로 냉장 보관하세요.", tipOp: "조리한 남은 핫도그는 밀폐 냉장해 2일 안에 드세요." },
+    { name: "치즈버거", kind: "포장식품", storage: "냉장", unopened: 2, opened: 1, pic: "cooking-pot", emoji: "🍔", tipUn: "따뜻한 채로 두지 말고 바로 냉장하고 당일~다음 날 드세요.", tipOp: "남은 버거는 포장지를 벗기고 밀폐해 하루 안에 드세요." },
+    { name: "포트파이", kind: "포장식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🥧", tipUn: "포장을 뜯지 않은 파이는 라벨대로 냉장 보관하세요.", tipOp: "남은 파이는 밀폐해 냉장하고 2일 안에 데워 드세요." },
+    { name: "미트로프", kind: "신선식품", storage: "냉장", unopened: 4, opened: 2, pic: "cooking-pot", emoji: "🍖", tipUn: "조리한 미트로프는 식힌 뒤 밀폐해 냉장하세요.", tipOp: "1회분씩 잘라 밀폐하고 2일 안에 데워 드세요." },
+    { name: "파스타", kind: "포장식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🍝", tipUn: "소스와 면을 밀폐해 냉장하고 라벨 소비기한 안에 드세요.", tipOp: "남은 파스타는 밀폐 용기에 담아 냉장하고 2일 안에 데워 드세요." },
+    { name: "수프", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🍲", tipUn: "식힌 뒤 밀폐 용기에 담아 냉장 보관하세요.", tipOp: "국자는 깨끗하게 써서 덜어 먹고 2일 안에 끓여 드세요." },
+    { name: "전골", kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "cooking-pot", emoji: "🍲", tipUn: "육수와 재료를 밀폐해 냉장하고 바로 끓여 드세요.", tipOp: "먹을 만큼 덜어 끓이고 남은 재료는 밀폐 냉장해 2일 안에 드세요." },
+    { name: "과카몰리", kind: "신선식품", storage: "냉장", unopened: 2, opened: 1, pic: "salad", emoji: "🥑", tipUn: "공기를 최대한 뺀 밀폐 용기에 담아 냉장하세요.", tipOp: "표면을 랩으로 눌러 덮고 하루 안에 드세요." },
+    { name: "케이크·디저트", kind: "포장식품", storage: "냉장", unopened: 3, opened: 2, pic: "coffee-croissant", emoji: "🍰", tipUn: "크림이 있는 디저트는 밀폐해 냉장 보관하세요.", tipOp: "깨끗한 도구로 덜어내고 2일 안에 드세요." },
+
+    // Drinks
+    { name: "커피", kind: "포장식품", storage: "냉장", unopened: 2, opened: 1, pic: "coffee-croissant", emoji: "☕", tipUn: "뜨거울 때 바로 밀폐하면 물이 생기니 식힌 뒤 냉장하세요.", tipOp: "냉장고 냄새가 베지 않게 뚜껑을 닫고 하루 안에 드세요." },
+    { name: "와인", kind: "포장식품", storage: "실온", unopened: 30, opened: 3, pic: "coffee-croissant", emoji: "🍷", tipUn: "직사광선과 온도 변화를 피해 눕혀서 서늘한 곳에 두세요.", tipOp: "마개를 닫아 냉장하고 3일 안에 드세요." },
+    { name: "맥주", kind: "포장식품", storage: "냉장", unopened: 30, opened: 1, pic: "coffee-croissant", emoji: "🍺", tipUn: "병이나 캔째 냉장실 안쪽에 두고 흔들리지 않게 보관하세요.", tipOp: "병은 밀봉해 냉장하고 하루 안에 드세요." },
+    { name: "생수", kind: "포장식품", storage: "실온", unopened: 30, opened: 7, pic: "coffee-croissant", emoji: "💧", tipUn: "직사광선을 피해 서늘한 곳에 두세요.", tipOp: "뚜껑을 닫아 냉장 보관하고 일주일 안에 마시세요." },
+    { name: "탄산음료", kind: "포장식품", storage: "냉장", unopened: 14, opened: 3, pic: "coffee-croissant", emoji: "🥤", tipUn: "페트병은 세워서 냉장하세요.", tipOp: "뚜껑을 꽉 닫아 냉장하고 3일 안에 드세요." },
+    { name: "위스키", kind: "포장식품", storage: "실온", unopened: 365, opened: 30, pic: "coffee-croissant", emoji: "🥃", tipUn: "서늘한 곳에 세워 두고 마개를 꽉 닫으세요.", tipOp: "마개를 닫아 직사광선 없는 곳에 두세요." }
   ];
 
   // Food emoji mapping (replaces platform picture assets for standalone web)
   const EMOJI_RULES = [
-    [/우유|밀크/, "🥛"],
+    [/우유|밀크|에그노그/, "🥛"],
     [/계란|달걀|에그/, "🥚"],
     [/닭가슴살|닭|치킨/, "🍗"],
-    [/소고기|돼지고기|고기|삼겹살|불고기|스테이크|햄|소시지/, "🥩"],
-    [/두부/, "🧈"],
-    [/토마토/, "🍅"],
-    [/상추|쌈|채소|시금치|양배추|오이/, "🥬"],
-    [/사과/, "🍎"],
-    [/바나나/, "🍌"],
+    [/감자 요리|매시드포테이토/, "🥔"],
+    [/감자/, "🥔"],
+    [/단호박/, "🎃"],
+    [/호박/, "🎃"],
+    [/옥수수/, "🌽"],
     [/딸기/, "🍓"],
-    [/식빵|빵/, "🍞"],
-    [/요거트|요구르트/, "🥣"],
-    [/김치/, "🌶️"],
-    [/만두/, "🥟"],
-    [/치즈/, "🧀"],
-    [/생선|연어|참치|고등어/, "🐟"],
+    [/바나나/, "🍌"],
+    [/오렌지|귤/, "🍊"],
+    [/레몬|라임/, "🍋"],
+    [/사과/, "🍎"],
+    [/파인애플/, "🍍"],
+    [/석류/, "🍎"],
+    [/무화과|커스터드 애플|잭프루트/, "🍈"],
     [/포도/, "🍇"],
-    [/귤|오렌지/, "🍊"],
-    [/수박/, "🍉"]
+    [/수박/, "🍉"],
+    [/브로콜리/, "🥦"],
+    [/콜리플라워|양배추|상추|쌈|채소|시금치|아티초크/, "🥬"],
+    [/토마토/, "🍅"],
+    [/오이|애호박/, "🥒"],
+    [/파프리카|피망/, "🫑"],
+    [/버섯/, "🍄"],
+    [/피자/, "🍕"],
+    [/부리토/, "🌯"],
+    [/샌드위치/, "🥪"],
+    [/핫도그/, "🌭"],
+    [/치즈버거|버거/, "🍔"],
+    [/포트파이|파이/, "🥧"],
+    [/미트로프|소고기|돼지고기|고기|삼겹살|불고기|스테이크|햄|소시지/, "🥩"],
+    [/파스타|스파게티|까르보나라/, "🍝"],
+    [/수프|전골|찌개|김치/, "🍲"],
+    [/과카몰리|아보카도/, "🥑"],
+    [/케이크|디저트|트라이플/, "🍰"],
+    [/아이스크림/, "🍦"],
+    [/베이글/, "🥯"],
+    [/프레첼/, "🥨"],
+    [/식빵|빵|반죽/, "🍞"],
+    [/두부/, "🧈"],
+    [/치즈/, "🧀"],
+    [/요거트|요구르트/, "🥣"],
+    [/생선|연어|참치|고등어/, "🐟"],
+    [/커피|에스프레소/, "☕"],
+    [/와인/, "🍷"],
+    [/맥주/, "🍺"],
+    [/위스키/, "🥃"],
+    [/생수|탄산|콜라|사이다/, "💧"],
+    [/만두/, "🥟"]
   ];
   const PIC_EMOJI = {
     "coffee-croissant": "🥛",
@@ -970,6 +1284,7 @@
     "fruit-basket": "🍎"
   };
   const emojiFor = (item) => {
+    if (item && item.emoji) return item.emoji;
     const name = (item && item.name) || "";
     for (const [re, em] of EMOJI_RULES) if (re.test(name)) return em;
     return PIC_EMOJI[item && item.pic] || "🍽️";
@@ -1055,17 +1370,30 @@
     opened: 0,
     storage: "냉장",
     pic: "salad",
+    emoji: null,
     photoData: null,
     dateTouched: false,
-    createdAt: null
+    createdAt: null,
+    analysis: null,
+    analyzing: false,
+    analysisToken: 0,
+    fieldsOpen: false
   };
 
   // Extra search keywords per food (aliases, synonyms)
   const FOOD_ALIASES = {
     "우유": ["밀크"],
     "계란": ["달걀", "에그"],
-    "냉동만두": ["만두"],
-    "요거트": ["요구르트"]
+    "만두": ["냉동만두", "교자", "왕만두"],
+    "요거트": ["요구르트"],
+    "오렌지": ["귤"],
+    "상추·쌈채소": ["상추", "쌈채소", "양상추"],
+    "식빵": ["토스트", "흰빵"],
+    "커피": ["에스프레소"],
+    "생수": ["미네랄워터"],
+    "탄산음료": ["콜라", "사이다"],
+    "케이크·디저트": ["케이크", "디저트", "트라이플"],
+    "감자 요리": ["감자요리", "매시드포테이토", "으깬 감자"]
   };
 
   const findFoodHint = (rawName) => {
@@ -1159,10 +1487,6 @@
     });
   };
 
-  // Quick food chips
-  const quickEl = document.getElementById("quickFoods");
-  quickEl.innerHTML = FOOD_DB.map(f => `<button type="button" class="q-chip" data-name="${esc(f.name)}">${esc(f.name)}</button>`).join("");
-
   const syncFormToggles = () => {
     document.querySelectorAll("[data-kind]").forEach(b => b.classList.toggle("active", b.dataset.kind === formState.kind));
     document.querySelectorAll("[data-opened]").forEach(b => b.classList.toggle("active", Number(b.dataset.opened) === formState.opened));
@@ -1205,6 +1529,7 @@
       formState.kind = hint.kind;
       formState.storage = hint.storage;
       formState.pic = hint.pic;
+      formState.emoji = hint.emoji || null;
       syncFormToggles();
     }
     const days = formState.opened ? hint.opened : hint.unopened;
@@ -1214,22 +1539,370 @@
     renderLiveTip(hint);
   };
 
+  // ---------------------------------------------------------------------------
+  // AI image recognition (TensorFlow.js MobileNet V2, runs fully in browser)
+  // ---------------------------------------------------------------------------
+  let aiModel = null;
+  let aiModelPromise = null;
+  let aiModelState = "idle";
+  const scriptPromises = {};
+
+  const setModelStatus = (state, text) => {
+    const box = document.getElementById("modelStatus");
+    const label = document.getElementById("modelStatusText");
+    if (!box || !label) return;
+    box.classList.toggle("is-loading", state === "loading");
+    box.classList.toggle("is-ready", state === "ready");
+    box.classList.toggle("is-error", state === "error");
+    label.textContent = text;
+  };
+
+  const loadScriptOnce = (src) => {
+    if (scriptPromises[src]) return scriptPromises[src];
+    scriptPromises[src] = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        delete scriptPromises[src];
+        reject(new Error(`스크립트를 불러오지 못했어요: ${src}`));
+      };
+      document.head.appendChild(script);
+    });
+    return scriptPromises[src];
+  };
+
+  const loadAIModel = () => {
+    if (aiModel) return Promise.resolve(aiModel);
+    if (aiModelPromise) return aiModelPromise;
+    aiModelState = "loading";
+    setModelStatus("loading", "AI 인식 모델 준비 중... 최초 1회 몇 초 소요");
+    aiModelPromise = (async () => {
+      await loadScriptOnce(TFJS_URL);
+      await loadScriptOnce(MOBILENET_URL);
+      if (!window.tf || !window.mobilenet) {
+        throw new Error("TensorFlow.js 또는 MobileNet을 사용할 수 없어요.");
+      }
+      // Kaggle/TFHub의 기본 URL은 브라우저에서 403이 잦아, 같은 저장소에 둔 모델을 씁니다.
+      const net = await window.mobilenet.load({
+        version: 2,
+        alpha: 1.0,
+        modelUrl: AI_MODEL_URL,
+        inputRange: [0, 1]
+      });
+      aiModel = net;
+      aiModelState = "ready";
+      setModelStatus("ready", "AI 인식 모델 준비 완료");
+      return net;
+    })().catch((err) => {
+      console.warn("FoodKeeper AI model load failed:", err);
+      aiModelState = "error";
+      aiModelPromise = null;
+      setModelStatus("error", "AI 모델을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 사진을 다시 선택해 주세요.");
+      throw err;
+    });
+    return aiModelPromise;
+  };
+
+  // ImageNet class name -> Korean food name.
+  // More specific labels come first (e.g. custard apple before apple, mashed potato before potato).
+  const AI_FOOD_RULES = [
+    { re: /\bstrawberr(?:y|ies)\b/i, food: "딸기" },
+    { re: /\bpineapple\b/i, food: "파인애플" },
+    { re: /\bcustard apple\b|\bcherimoya\b/i, food: "커스터드 애플" },
+    { re: /\bgranny smith\b|\bapple\b/i, food: "사과" },
+    { re: /\bbanana\b/i, food: "바나나" },
+    { re: /\borange\b/i, food: "오렌지" },
+    { re: /\blemon\b/i, food: "레몬" },
+    { re: /\blime\b/i, food: "라임" },
+    { re: /\bpomegranate\b/i, food: "석류" },
+    { re: /\bfig\b/i, food: "무화과" },
+    { re: /\bjackfruit\b/i, food: "잭프루트" },
+    { re: /\bbroccoli\b/i, food: "브로콜리" },
+    { re: /\bcauliflower\b/i, food: "콜리플라워" },
+    { re: /\b(?:head )?cabbage\b/i, food: "양배추" },
+    { re: /\bbell pepper\b/i, food: "파프리카" },
+    { re: /\bcucumber\b|\bcuke\b/i, food: "오이" },
+    { re: /\bzucchini\b|\bcourgette\b/i, food: "애호박" },
+    { re: /\bmushroom\b|\bhen-of-the-woods\b/i, food: "버섯" },
+    { re: /\bartichoke\b/i, food: "아티초크" },
+    { re: /\bacorn squash\b/i, food: "단호박" },
+    { re: /\b(?:spaghetti|butternut)\s+squash\b|\bsquash\b/i, food: "호박" },
+    { re: /\bmashed potato\b/i, food: "감자 요리" },
+    { re: /\bpotato\b/i, food: "감자" },
+    { re: /\bcorn\b/i, food: "옥수수" },
+    { re: /\btomato\b/i, food: "토마토" },
+    { re: /\bmilk\b/i, food: "우유" },
+    { re: /\bcarton\b/i, food: "우유" },
+    { re: /\beggnog\b/i, food: "에그노그" },
+    { re: /\beggs?\b/i, food: "계란" },
+    { re: /^hen$/i, food: "계란" },
+    { re: /^cock$/i, food: "계란" },
+    { re: /\bice ?cream\b/i, food: "아이스크림" },
+    { re: /\byog(?:h)?urt\b/i, food: "요거트" },
+    { re: /\bfrench loaf\b/i, food: "식빵" },
+    { re: /\btoast\b/i, food: "식빵" },
+    { re: /\bbagel\b/i, food: "베이글" },
+    { re: /\bpretzel\b/i, food: "프레첼" },
+    { re: /\bdough\b/i, food: "빵 반죽" },
+    { re: /\bbakery\b/i, food: "빵" },
+    { re: /\bpizza\b/i, food: "피자" },
+    { re: /\bburrito\b/i, food: "부리토" },
+    { re: /\bsandwich\b/i, food: "샌드위치" },
+    { re: /\bhot ?dog\b/i, food: "핫도그" },
+    { re: /\bcheeseburger\b|\bhamburger\b|\bburger\b/i, food: "치즈버거" },
+    { re: /\bdumpling\b/i, food: "만두" },
+    { re: /\bpot ?pie\b/i, food: "포트파이" },
+    { re: /\bmeat ?loaf\b/i, food: "미트로프" },
+    { re: /\bcarbonara\b|\bpasta\b|\bspaghetti\b/i, food: "파스타" },
+    { re: /\bconsomme\b|\bsoup\b/i, food: "수프" },
+    { re: /\bhot ?pot\b/i, food: "전골" },
+    { re: /\bguacamole\b/i, food: "과카몰리" },
+    { re: /\btrifle\b|\bcake\b|\bdessert\b/i, food: "케이크·디저트" },
+    { re: /^espresso$/i, food: "커피" },
+    { re: /\bcoffee\b/i, food: "커피" },
+    { re: /\bwine\b/i, food: "와인" },
+    { re: /\bbeer\b/i, food: "맥주" },
+    { re: /\bwater jug\b|\bwater bottle\b/i, food: "생수" },
+    { re: /\bpop bottle\b|\bsoda bottle\b/i, food: "탄산음료" },
+    { re: /\bwhiske?y\b/i, food: "위스키" }
+  ];
+
+  const AI_MIN_CONFIDENCE = 0.18;
+  const AI_MIN_ALT_CONFIDENCE = 0.02;
+
+  const matchAiFood = (className) => {
+    const label = String(className || "");
+    for (const rule of AI_FOOD_RULES) {
+      if (rule.re.test(label)) return rule.food;
+    }
+    return null;
+  };
+
+  const interpretPredictions = (preds) => {
+    const candidates = [];
+    const seen = new Set();
+    for (const pred of (preds || [])) {
+      const foodName = matchAiFood(pred.className);
+      if (!foodName) continue;
+      const hint = findFoodHint(foodName);
+      if (!hint || seen.has(hint.name)) continue;
+      const probability = Number(pred.probability) || 0;
+      if (candidates.length > 0 && probability < AI_MIN_ALT_CONFIDENCE) continue;
+      seen.add(hint.name);
+      candidates.push({ hint, probability, rawLabel: pred.className });
+      if (candidates.length >= 4) break;
+    }
+    const selected = (candidates.length && candidates[0].probability >= AI_MIN_CONFIDENCE) ? candidates[0] : null;
+    return { predictions: preds || [], candidates, selected };
+  };
+
+  const pct = (p) => `${Math.round((Number(p) || 0) * 100)}%`;
+  const loadImageElement = (src) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("사진을 읽지 못했어요."));
+    img.src = src;
+  });
+
+  const setEditFieldsOpen = (open) => {
+    const fields = document.getElementById("editFields");
+    fields.hidden = !open;
+    formState.fieldsOpen = open;
+    const toggle = document.getElementById("toggleEditBtn");
+    toggle.textContent = open ? "편집 폼 접기" : "이름 · 보관 정보 직접 수정";
+  };
+
+  const initManualForm = () => {
+    formState.kind = "신선식품";
+    formState.opened = 0;
+    formState.storage = "냉장";
+    formState.pic = "salad";
+    formState.emoji = null;
+    formState.dateTouched = false;
+    document.getElementById("foodNameInput").value = "";
+    document.getElementById("expiryInput").value = todayStr(5);
+    syncFormToggles();
+    renderLiveTip(null);
+  };
+
+  const applyAnalysisToForm = (analysis) => {
+    if (analysis && analysis.selected) {
+      const hint = analysis.selected.hint;
+      formState.kind = hint.kind;
+      formState.opened = 0;
+      formState.storage = hint.storage;
+      formState.pic = hint.pic;
+      formState.emoji = hint.emoji || null;
+      formState.dateTouched = false;
+      document.getElementById("foodNameInput").value = hint.name;
+      document.getElementById("expiryInput").value = todayStr(hint.unopened);
+      syncFormToggles();
+      renderLiveTip(hint);
+    } else if (!formState.editingId) {
+      initManualForm();
+    }
+  };
+
+  const renderAnalysisResult = () => {
+    const a = formState.analysis;
+    const card = document.getElementById("aiResultCard");
+    if (!a) { card.hidden = true; return; }
+    const chosen = a.selected;
+    const confidence = document.getElementById("aiConfidence");
+    const altWrap = document.getElementById("aiAltWrap");
+    const altChips = document.getElementById("aiAltChips");
+    const recommend = document.getElementById("aiRecommend");
+    const toggleEdit = document.getElementById("toggleEditBtn");
+
+    card.hidden = false;
+
+    const alternatives = (chosen
+      ? a.candidates.filter(c => c.hint.name !== chosen.hint.name)
+      : a.candidates
+    ).slice(0, 3);
+
+    if (chosen) {
+      const h = chosen.hint;
+      confidence.hidden = false;
+      confidence.textContent = `확신도 ${pct(chosen.probability)}`;
+      confidence.classList.toggle("low", chosen.probability < 0.5);
+      document.getElementById("aiEyebrow").textContent = "이 식재료는";
+      document.getElementById("aiEmoji").textContent = emojiFor({ name: h.name, emoji: h.emoji, pic: h.pic });
+      document.getElementById("aiName").textContent = h.name;
+      recommend.hidden = false;
+      const pill = document.getElementById("aiStoragePill");
+      pill.dataset.storage = h.storage;
+      pill.textContent = `${h.storage} 보관`;
+      document.getElementById("aiExpiryText").textContent = `${h.unopened}일 후 · ${todayStr(h.unopened)}까지`;
+      document.getElementById("aiTip").textContent = h.tipUn;
+      toggleEdit.hidden = false;
+      toggleEdit.textContent = formState.fieldsOpen ? "편집 폼 접기" : "이름 · 보관 정보 직접 수정";
+    } else {
+      confidence.hidden = true;
+      document.getElementById("aiEyebrow").textContent = "사진 속 식재료를";
+      document.getElementById("aiEmoji").textContent = "🔎";
+      document.getElementById("aiName").textContent = "정확한 식재료를 확인하지 못했어요";
+      recommend.hidden = true;
+      document.getElementById("aiTip").textContent = "이름을 입력해 주세요. 입력하면 알맞은 보관 위치와 기한을 추천해 드려요.";
+      toggleEdit.hidden = true;
+    }
+
+    altWrap.hidden = alternatives.length === 0;
+    altChips.innerHTML = alternatives.map((c, i) =>
+      `<button type="button" class="alt-chip" data-alt="${i}">${esc(c.hint.name)}<small>${pct(c.probability)}</small></button>`
+    ).join("");
+    altChips.querySelectorAll("[data-alt]").forEach(btn => {
+      btn.addEventListener("click", () => selectCandidate(alternatives[Number(btn.dataset.alt)]));
+    });
+  };
+
+  const presentAnalysis = () => {
+    renderAnalysisResult();
+    const chosen = formState.analysis && formState.analysis.selected;
+    setEditFieldsOpen(!chosen);
+    document.getElementById("saveArea").hidden = false;
+    document.getElementById("manualEntryRow").hidden = true;
+  };
+
+  const selectCandidate = (candidate) => {
+    const a = formState.analysis;
+    if (!a || !candidate) return;
+    a.selected = candidate;
+    applyAnalysisToForm(a);
+    presentAnalysis();
+    showToast(`${candidate.hint.name} 후보를 선택했어요`);
+  };
+
+  const runPhotoAnalysis = async (dataUrl) => {
+    const token = ++formState.analysisToken;
+    formState.analyzing = true;
+    formState.analysis = null;
+    document.getElementById("aiResultCard").hidden = true;
+    document.getElementById("analysisError").hidden = true;
+    document.getElementById("analysisLoading").hidden = false;
+    document.getElementById("manualEntryRow").hidden = true;
+    document.getElementById("editFields").hidden = true;
+    document.getElementById("saveArea").hidden = true;
+
+    try {
+      const net = await loadAIModel();
+      const img = await loadImageElement(dataUrl);
+      if (token !== formState.analysisToken) return;
+      const preds = await net.classify(img, 8);
+      if (token !== formState.analysisToken) return;
+      formState.analysis = interpretPredictions(preds);
+      formState.analyzing = false;
+      applyAnalysisToForm(formState.analysis);
+      document.getElementById("analysisLoading").hidden = true;
+      presentAnalysis();
+    } catch (err) {
+      if (token !== formState.analysisToken) return;
+      console.warn("FoodKeeper AI analysis failed:", err);
+      formState.analyzing = false;
+      document.getElementById("analysisLoading").hidden = true;
+      document.getElementById("analysisError").hidden = false;
+      document.getElementById("analysisErrorText").textContent = navigator.onLine === false
+        ? "인터넷에 연결되어 있지 않아 AI 모델을 불러올 수 없어요. 지금은 직접 입력으로 등록해 주세요."
+        : "AI 모델을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 사진을 다시 선택해 주세요. 지금은 직접 입력으로도 등록할 수 있어요.";
+      if (!formState.editingId) initManualForm();
+      document.getElementById("editFields").hidden = false;
+      formState.fieldsOpen = true;
+      document.getElementById("saveArea").hidden = false;
+      document.getElementById("manualEntryRow").hidden = true;
+      document.getElementById("toggleEditBtn").hidden = true;
+    }
+  };
+
+  const applyCandidateToForm = (candidate) => {
+    // currently only used through selectCandidate; kept for clarity
+    if (!candidate) return;
+    const hint = candidate.hint;
+    formState.kind = hint.kind;
+    formState.opened = 0;
+    formState.storage = hint.storage;
+    formState.pic = hint.pic;
+    formState.emoji = hint.emoji || null;
+    formState.dateTouched = false;
+    document.getElementById("foodNameInput").value = hint.name;
+    document.getElementById("expiryInput").value = todayStr(hint.unopened);
+    syncFormToggles();
+    renderLiveTip(hint);
+  };
+
   const openAddSheet = (existing = null) => {
+    formState.analysisToken++;
     formState.editingId = existing ? existing.id : null;
     formState.kind = existing ? existing.kind : "신선식품";
     formState.opened = existing ? Number(existing.opened) : 0;
     formState.storage = existing ? existing.storage : "냉장";
     formState.pic = existing ? (existing.pic || "salad") : "salad";
+    formState.emoji = existing ? (existing.emoji || null) : null;
     formState.photoData = existing ? (existing.photoData || null) : null;
     formState.dateTouched = !!existing;
     formState.createdAt = existing ? (existing.createdAt || Date.now()) : null;
+    formState.analysis = null;
+    formState.analyzing = false;
+    formState.fieldsOpen = !!existing;
 
-    document.getElementById("addTitle").textContent = existing ? "음식 수정" : "음식 등록";
+    document.getElementById("addTitle").textContent = existing ? "음식 정보 수정" : "사진으로 음식 등록";
     document.getElementById("foodNameInput").value = existing ? existing.name : "";
     document.getElementById("expiryInput").value = existing ? existing.expiry : todayStr(5);
-    document.getElementById("alertSelect").value = existing ? String(existing.alertDays ?? 3) : "3";
+    document.getElementById("alertSelect").value = existing ? String(existing.alertDays !== undefined ? existing.alertDays : 3) : "3";
     document.getElementById("photoCameraInput").value = "";
     document.getElementById("photoAlbumInput").value = "";
+    document.getElementById("saveFoodBtn").textContent = existing ? "수정 내용 저장" : "보관 목록에 저장";
+
+    document.getElementById("analysisLoading").hidden = true;
+    document.getElementById("analysisError").hidden = true;
+    document.getElementById("aiResultCard").hidden = true;
+    document.getElementById("aiAltWrap").hidden = true;
+    document.getElementById("toggleEditBtn").hidden = true;
+    document.getElementById("editFields").hidden = !existing;
+    document.getElementById("saveArea").hidden = !existing;
+    document.getElementById("manualEntryRow").hidden = !!existing;
+    document.getElementById("manualToggleBtn").textContent = "사진 없이 직접 입력하기";
 
     updatePhotoPreview();
     syncFormToggles();
@@ -1238,12 +1911,15 @@
       document.getElementById("liveTipText").textContent = existing.tip || `${existing.storage} 보관이 등록되어 있어요.`;
       document.getElementById("liveTipSub").textContent = existing.tipAlt || "";
     } else {
-      document.getElementById("liveTipText").textContent = "음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.";
-      document.getElementById("liveTipSub").textContent = "";
+      renderLiveTip(null);
     }
-    // 수정 모드에서는 이름이 정확히 같은 칩만 활성 표시(부분 일치로 인한 오해·오삭제 방지)
-    document.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", !!existing && existing.name === c.dataset.name));
     document.getElementById("addScrim").classList.add("open");
+    if (!aiModel && aiModelState === "idle") loadAIModel().catch(() => {});
+  };
+
+  const closeAddSheet = () => {
+    formState.analysisToken++;
+    document.getElementById("addScrim").classList.remove("open");
   };
 
   const updatePhotoPreview = () => {
@@ -1346,11 +2022,11 @@
   document.getElementById("heroScanBtn").addEventListener("click", () => openAddSheet(null));
   document.getElementById("fabAddBtn").addEventListener("click", () => openAddSheet(null));
   document.getElementById("openAddTop").addEventListener("click", () => openAddSheet(null));
-  document.getElementById("closeAddBtn").addEventListener("click", () => document.getElementById("addScrim").classList.remove("open"));
+  document.getElementById("closeAddBtn").addEventListener("click", closeAddSheet);
   document.getElementById("closeDetailBtn").addEventListener("click", () => document.getElementById("detailScrim").classList.remove("open"));
 
   document.getElementById("addScrim").addEventListener("click", (e) => {
-    if (e.target.id === "addScrim") e.currentTarget.classList.remove("open");
+    if (e.target.id === "addScrim") closeAddSheet();
   });
   document.getElementById("detailScrim").addEventListener("click", (e) => {
     if (e.target.id === "detailScrim") e.currentTarget.classList.remove("open");
@@ -1360,7 +2036,7 @@
     if (e.key !== "Escape") return;
     const addScrim = document.getElementById("addScrim");
     const detailScrim = document.getElementById("detailScrim");
-    if (addScrim.classList.contains("open")) addScrim.classList.remove("open");
+    if (addScrim.classList.contains("open")) closeAddSheet();
     else if (detailScrim.classList.contains("open")) detailScrim.classList.remove("open");
   });
 
@@ -1378,6 +2054,27 @@
     render();
   });
 
+  document.getElementById("toggleEditBtn").addEventListener("click", () => {
+    setEditFieldsOpen(document.getElementById("editFields").hidden);
+  });
+
+  document.getElementById("manualToggleBtn").addEventListener("click", () => {
+    const fields = document.getElementById("editFields");
+    const opening = fields.hidden;
+    if (opening) {
+      if (!formState.editingId && !formState.photoData) initManualForm();
+      setEditFieldsOpen(true);
+      document.getElementById("saveArea").hidden = false;
+      document.getElementById("manualToggleBtn").textContent = "입력 폼 접기";
+    } else {
+      setEditFieldsOpen(false);
+      if (!formState.photoData && !formState.analysis && !formState.editingId) {
+        document.getElementById("saveArea").hidden = true;
+      }
+      document.getElementById("manualToggleBtn").textContent = "사진 없이 직접 입력하기";
+    }
+  });
+
   const handlePhotoChange = (e) => {
     const input = e.target;
     const file = input.files && input.files[0];
@@ -1386,8 +2083,9 @@
       input.value = "";
       if (dataUrl) {
         formState.photoData = dataUrl;
+        formState.dateTouched = false;
         updatePhotoPreview();
-        showToast("사진을 불러왔어요! 음식을 고르면 기간을 추천해요");
+        runPhotoAnalysis(dataUrl);
       } else {
         showToast("사진을 읽을 수 없어요. 다른 사진을 선택해 주세요.");
       }
@@ -1397,44 +2095,17 @@
     document.getElementById(id).addEventListener("change", handlePhotoChange);
   });
 
-  quickEl.querySelectorAll(".q-chip").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const wasActive = btn.classList.contains("active");
-      if (wasActive) {
-        // 수정 모드에서는 기존에 저장된 이름을 지우지 않는다
-        if (formState.editingId) return;
-        btn.classList.remove("active");
-        document.getElementById("foodNameInput").value = "";
-        formState.kind = "신선식품";
-        formState.storage = "냉장";
-        formState.pic = "salad";
-        formState.dateTouched = false;
-        document.getElementById("expiryInput").value = todayStr(5);
-        syncFormToggles();
-        document.getElementById("liveTipText").textContent = "음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.";
-        document.getElementById("liveTipSub").textContent = "";
-        return;
-      }
-      const hint = FOOD_DB.find(f => f.name === btn.dataset.name);
-      if (!hint) return;
-      document.getElementById("foodNameInput").value = hint.name;
-      quickEl.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", c === btn));
-      formState.dateTouched = false;
-      applyFoodHint(hint, true);
-    });
-  });
-
   document.getElementById("foodNameInput").addEventListener("input", (e) => {
     const val = e.target.value.trim();
     const hint = findFoodHint(val);
-    quickEl.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", !!val && c.dataset.name === val));
     if (hint) {
       applyFoodHint(hint, true);
     } else if (!val) {
       formState.pic = "salad";
-      document.getElementById("liveTipText").textContent = "음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.";
-      document.getElementById("liveTipSub").textContent = "";
+      formState.emoji = null;
+      renderLiveTip(null);
     } else {
+      formState.emoji = null;
       renderLiveTip(null);
     }
   });
@@ -1508,6 +2179,7 @@
       tip,
       tipAlt,
       pic: hint ? hint.pic : formState.pic,
+      emoji: hint ? hint.emoji : formState.emoji,
       photoData: formState.photoData,
       createdAt: formState.editingId ? (formState.createdAt || Date.now()) : Date.now()
     };
@@ -1520,13 +2192,15 @@
       return;
     }
 
-    document.getElementById("addScrim").classList.remove("open");
+    closeAddSheet();
     render();
     showToast(formState.editingId ? "수정했어요" : "보관 목록에 추가했어요");
   });
 
   seedIfNeeded();
   render();
+  // Preload quietly so the first photo is analyzed quickly.
+  loadAIModel().catch(() => {});
 })();
 </script>
 </body>
