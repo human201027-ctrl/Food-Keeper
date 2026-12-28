@@ -1683,8 +1683,8 @@
     { re: /\bwhiske?y\b/i, food: "위스키" }
   ];
 
-  const AI_MIN_CONFIDENCE = 0.18;
-  const AI_MIN_ALT_CONFIDENCE = 0.02;
+  const AI_MIN_CONFIDENCE = 0.15;
+  const AI_MIN_ALT_CONFIDENCE = 0.03;
 
   const matchAiFood = (className) => {
     const label = String(className || "");
@@ -1694,22 +1694,61 @@
     return null;
   };
 
-  const interpretPredictions = (preds) => {
+  const makeCandidate = (foodName, probability, rawLabel, weak = false) => {
+    const hint = findFoodHint(foodName);
+    if (!hint) return null;
+    return { hint, probability: Number(probability) || 0, rawLabel, weak: !!weak };
+  };
+
+  const interpretPredictions = (rawPreds) => {
+    const preds = rawPreds || [];
     const candidates = [];
-    const seen = new Set();
-    for (const pred of (preds || [])) {
+    const addCandidate = (candidate) => {
+      if (!candidate) return;
+      if (candidates.some(c => c.hint.name === candidate.hint.name)) return;
+      candidates.push(candidate);
+    };
+
+    for (const pred of preds) {
       const foodName = matchAiFood(pred.className);
       if (!foodName) continue;
-      const hint = findFoodHint(foodName);
-      if (!hint || seen.has(hint.name)) continue;
       const probability = Number(pred.probability) || 0;
-      if (candidates.length > 0 && probability < AI_MIN_ALT_CONFIDENCE) continue;
-      seen.add(hint.name);
-      candidates.push({ hint, probability, rawLabel: pred.className });
+      if (probability < AI_MIN_ALT_CONFIDENCE) continue;
+      addCandidate(makeCandidate(foodName, probability, pred.className));
       if (candidates.length >= 4) break;
     }
-    const selected = (candidates.length && candidates[0].probability >= AI_MIN_CONFIDENCE) ? candidates[0] : null;
-    return { predictions: preds || [], candidates, selected };
+
+    // ImageNet has no "dumpling" class. Dumpling photos often land on
+    // pretzel/dough/potpie together, so we re-rank that combination as 만두.
+    const findPred = (re) => preds.find(p => re.test(String(p.className || "")));
+    const pretzel = findPred(/^pretzel\b/i);
+    const dough = findPred(/\bdough\b/i);
+    const potpie = findPred(/\bpot ?pie\b/i);
+    const carbonara = findPred(/\bcarbonara\b/i);
+    if (pretzel && dough && (potpie || carbonara) && pretzel.probability < 0.45) {
+      const dumpling = makeCandidate("만두", pretzel.probability, "pretzel + dough + potpie/carbonara (만두 휴리스틱)");
+      if (dumpling) {
+        const at = candidates.findIndex(c => c.hint.name === "만두");
+        if (at >= 0) candidates.splice(at, 1);
+        candidates.unshift(dumpling);
+      }
+    }
+
+    // Weak, one-tap-only suggestions for packaging/nests that MobileNet does
+    // not name directly. These are never selected automatically.
+    const hay = findPred(/\bhay\b/i);
+    const ball = findPred(/\bping-pong ball\b|\bbaseball\b/i);
+    if (hay && hay.probability >= 0.25 && ball && ball.probability >= 0.05) {
+      addCandidate(makeCandidate("계란", ball.probability, "hay + ball-shaped objects", true));
+    }
+    const plasticBag = findPred(/\bplastic bag\b/i);
+    const packet = findPred(/^packet\b/i);
+    if (plasticBag && packet && plasticBag.probability >= 0.25 && packet.probability >= 0.15) {
+      addCandidate(makeCandidate("우유", packet.probability, "plastic bag + packet", true));
+    }
+
+    const selected = candidates.find(c => !c.weak && c.probability >= AI_MIN_CONFIDENCE) || null;
+    return { predictions: preds, candidates, selected };
   };
 
   const pct = (p) => `${Math.round((Number(p) || 0) * 100)}%`;
@@ -1854,7 +1893,7 @@
           confidence: formState.analysis.selected.probability,
           rawLabel: formState.analysis.selected.rawLabel
         } : null,
-        candidates: formState.analysis.candidates.map(c => ({ food: c.hint.name, confidence: c.probability, rawLabel: c.rawLabel }))
+        candidates: formState.analysis.candidates.map(c => ({ food: c.hint.name, confidence: c.probability, rawLabel: c.rawLabel, weak: !!c.weak }))
       };
       console.info("[FoodKeeper AI]", preds);
       formState.analyzing = false;
