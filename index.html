@@ -692,7 +692,10 @@
     pointer-events: none;
     transition: opacity 180ms ease-out, transform 180ms ease-out;
     z-index: 60;
-    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    white-space: normal;
+    text-align: center;
+    line-height: 1.45;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
@@ -786,7 +789,7 @@
         <svg class="glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
         <span id="photoLabel">눌러서 사진 찍기 / 올리기</span>
         <span class="photo-hint">라벨의 날짜가 잘 보이게 찍어 주세요</span>
-        <input type="file" id="photoInput" accept="image/*" capture="environment">
+        <input type="file" id="photoInput" accept="image/*">
       </div>
     </div>
 
@@ -954,9 +957,11 @@
         { id: "sample_banana", name: "바나나", kind: "신선식품", opened: 0, storage: "실온", expiry: todayStr(3), alertDays: 3, tip: "냉장에 넣으면 껍질이 검게 변해요. 꼭지를 랩으로 감싸 실온에 걸어 두세요.", tipAlt: "너무 익으면 껍질을 벗겨 소분 냉동하세요.", pic: "fruit-basket", createdAt: Date.now() - 1000 },
         { id: "sample_dumpling", name: "비비고 냉동만두", kind: "포장식품", opened: 1, storage: "냉동", expiry: todayStr(45), alertDays: 7, tip: "지퍼백이나 클립으로 공기를 빼고 밀봉해 냉동실 안쪽에 두세요.", tipAlt: "개봉 전: -18℃ 이하 냉동 보관하세요.", pic: "cooking-pot", createdAt: Date.now() }
       ];
-      samples.forEach(item => localStorage.setItem(PREFIX + item.id, JSON.stringify(item)));
+      try {
+        samples.forEach(item => localStorage.setItem(PREFIX + item.id, JSON.stringify(item)));
+      } catch (_) {}
     }
-    localStorage.setItem(META_SEEDED, "1");
+    try { localStorage.setItem(META_SEEDED, "1"); } catch (_) {}
   };
 
   const loadItems = () => {
@@ -998,13 +1003,35 @@
     opened: 0,
     storage: "냉장",
     pic: "salad",
-    photoData: null
+    photoData: null,
+    dateTouched: false,
+    createdAt: null
+  };
+
+  // Extra search keywords per food (aliases, synonyms)
+  const FOOD_ALIASES = {
+    "우유": ["밀크"],
+    "계란": ["달걀", "에그"],
+    "냉동만두": ["만두"],
+    "요거트": ["요구르트"]
   };
 
   const findFoodHint = (rawName) => {
     const name = (rawName || "").trim();
     if (!name) return null;
-    return FOOD_DB.find(f => name.includes(f.name) || f.name.split("·").some(part => name.includes(part)));
+    let best = null;
+    FOOD_DB.forEach((f) => {
+      const keys = [f.name, ...f.name.split("·"), ...(FOOD_ALIASES[f.name] || [])];
+      keys.forEach((k) => {
+        const idx = name.indexOf(k);
+        if (idx === -1) return;
+        // 가장 긴 키워드 우선, 길이가 같으면 이름 뒤쪽(중심 단어)에 붙은 키워드를 우선
+        if (!best || k.length > best.len || (k.length === best.len && idx > best.idx)) {
+          best = { hint: f, len: k.length, idx };
+        }
+      });
+    });
+    return best ? best.hint : null;
   };
 
   const renderBadge = (days) => {
@@ -1090,20 +1117,49 @@
     document.querySelectorAll("[data-storage]").forEach(b => b.classList.toggle("active", b.dataset.storage === formState.storage));
   };
 
-  const applyFoodHint = (hint, updateDate = true) => {
-    if (!hint) return;
-    formState.kind = hint.kind;
-    formState.storage = hint.storage;
-    formState.pic = hint.pic;
-    syncFormToggles();
-    const days = formState.opened ? hint.opened : hint.unopened;
-    if (updateDate) {
-      document.getElementById("expiryInput").value = todayStr(days);
+  const STORAGE_TIPS = {
+    "냉장": "밀폐용기에 담아 냉장실 안쪽(0~4℃)에 보관하세요.",
+    "냉동": "-18℃ 이하에서 밀폐 보관하고 재냉동은 피하세요.",
+    "실온": "직사광선을 피해 서늘하고 건조한 곳에 두세요."
+  };
+  const GENERIC_TIP_ALT = "신선식품·개봉 후 기준은 참고용이며 이상 시 폐기해 주세요.";
+  const storageTipFor = (storage) => STORAGE_TIPS[storage] || STORAGE_TIPS["냉장"];
+
+  // 현재 선택된 보관 위치(formState.storage)와 어긋나지 않게 안내 문구를 갱신
+  const renderLiveTip = (hint) => {
+    const tipEl = document.getElementById("liveTipText");
+    const subEl = document.getElementById("liveTipSub");
+    const storage = formState.storage;
+    if (!hint) {
+      tipEl.textContent = `${storage} 보관 — ${storageTipFor(storage)}`;
+      subEl.textContent = "";
+      return;
     }
+    const days = formState.opened ? hint.opened : hint.unopened;
     const tipText = formState.opened ? hint.tipOp : hint.tipUn;
     const altText = formState.opened ? `개봉 전: ${hint.tipUn}` : `개봉 후: ${hint.tipOp}`;
-    document.getElementById("liveTipText").textContent = `${hint.storage} 보관 · 권장 약 ${days}일 — ${tipText}`;
-    document.getElementById("liveTipSub").textContent = altText;
+    if (storage === hint.storage) {
+      tipEl.textContent = `${storage} 보관 · 권장 약 ${days}일 — ${tipText}`;
+      subEl.textContent = altText;
+    } else {
+      tipEl.textContent = `${storage} 보관 — ${storageTipFor(storage)}`;
+      subEl.textContent = `추천은 ${hint.storage} 보관 · 약 ${days}일 — ${tipText} (${altText})`;
+    }
+  };
+
+  const applyFoodHint = (hint, updateDate = true, keepLocation = false) => {
+    if (!hint) return;
+    if (!keepLocation) {
+      formState.kind = hint.kind;
+      formState.storage = hint.storage;
+      formState.pic = hint.pic;
+      syncFormToggles();
+    }
+    const days = formState.opened ? hint.opened : hint.unopened;
+    if (updateDate && !formState.dateTouched) {
+      document.getElementById("expiryInput").value = todayStr(days);
+    }
+    renderLiveTip(hint);
   };
 
   const openAddSheet = (existing = null) => {
@@ -1113,6 +1169,8 @@
     formState.storage = existing ? existing.storage : "냉장";
     formState.pic = existing ? (existing.pic || "salad") : "salad";
     formState.photoData = existing ? (existing.photoData || null) : null;
+    formState.dateTouched = !!existing;
+    formState.createdAt = existing ? (existing.createdAt || Date.now()) : null;
 
     document.getElementById("addTitle").textContent = existing ? "음식 수정" : "음식 등록";
     document.getElementById("foodNameInput").value = existing ? existing.name : "";
@@ -1130,7 +1188,8 @@
       document.getElementById("liveTipText").textContent = "음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.";
       document.getElementById("liveTipSub").textContent = "";
     }
-    document.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", existing && existing.name.includes(c.dataset.name)));
+    // 수정 모드에서는 이름이 정확히 같은 칩만 활성 표시(부분 일치로 인한 오해·오삭제 방지)
+    document.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", !!existing && existing.name === c.dataset.name));
     document.getElementById("addScrim").classList.add("open");
   };
 
@@ -1154,20 +1213,25 @@
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxSide = 480;
-        let w = img.width;
-        let h = img.height;
-        if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
-        else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        cb(canvas.toDataURL("image/jpeg", 0.72));
+        try {
+          const maxSide = 480;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL("image/jpeg", 0.72));
+        } catch (_) {
+          cb(null);
+        }
       };
       img.onerror = () => cb(null);
       img.src = reader.result;
     };
+    reader.onerror = () => cb(null);
     reader.readAsDataURL(file);
   };
 
@@ -1240,6 +1304,14 @@
     if (e.target.id === "detailScrim") e.currentTarget.classList.remove("open");
   });
 
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const addScrim = document.getElementById("addScrim");
+    const detailScrim = document.getElementById("detailScrim");
+    if (addScrim.classList.contains("open")) addScrim.classList.remove("open");
+    else if (detailScrim.classList.contains("open")) detailScrim.classList.remove("open");
+  });
+
   document.querySelectorAll("#filterChips .chip, .hero-stat").forEach(btn => {
     btn.addEventListener("click", () => {
       const next = btn.dataset.filter;
@@ -1257,11 +1329,15 @@
   document.getElementById("photoInput").addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    const input = e.target;
     compressImageFile(file, (dataUrl) => {
       if (dataUrl) {
         formState.photoData = dataUrl;
         updatePhotoPreview();
         showToast("사진을 불러왔어요! 음식을 고르면 기간을 추천해요");
+      } else {
+        input.value = "";
+        showToast("사진을 읽을 수 없어요. 다른 사진을 선택해 주세요.");
       }
     });
   });
@@ -1270,9 +1346,16 @@
     btn.addEventListener("click", () => {
       const wasActive = btn.classList.contains("active");
       if (wasActive) {
+        // 수정 모드에서는 기존에 저장된 이름을 지우지 않는다
+        if (formState.editingId) return;
         btn.classList.remove("active");
         document.getElementById("foodNameInput").value = "";
+        formState.kind = "신선식품";
+        formState.storage = "냉장";
         formState.pic = "salad";
+        formState.dateTouched = false;
+        document.getElementById("expiryInput").value = todayStr(5);
+        syncFormToggles();
         document.getElementById("liveTipText").textContent = "음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.";
         document.getElementById("liveTipSub").textContent = "";
         return;
@@ -1281,6 +1364,7 @@
       if (!hint) return;
       document.getElementById("foodNameInput").value = hint.name;
       quickEl.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", c === btn));
+      formState.dateTouched = false;
       applyFoodHint(hint, true);
     });
   });
@@ -1290,13 +1374,18 @@
     const hint = findFoodHint(val);
     quickEl.querySelectorAll(".q-chip").forEach(c => c.classList.toggle("active", !!val && c.dataset.name === val));
     if (hint) {
-      applyFoodHint(hint, false);
+      applyFoodHint(hint, true);
     } else if (!val) {
       formState.pic = "salad";
       document.getElementById("liveTipText").textContent = "음식을 선택하거나 이름을 입력하면 최적 보관 위치와 기간을 바로 추천해 드려요.";
       document.getElementById("liveTipSub").textContent = "";
+    } else {
+      renderLiveTip(null);
     }
   });
+
+  document.getElementById("expiryInput").addEventListener("input", () => { formState.dateTouched = true; });
+  document.getElementById("expiryInput").addEventListener("change", () => { formState.dateTouched = true; });
 
   document.querySelectorAll("[data-kind]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1310,7 +1399,12 @@
       formState.opened = Number(btn.dataset.opened);
       syncFormToggles();
       const hint = findFoodHint(document.getElementById("foodNameInput").value);
-      if (hint) applyFoodHint(hint, true);
+      if (hint) {
+        // 날짜·보관 팁만 갱신하고, 사용자가 고른 종류·보관 위치는 유지
+        applyFoodHint(hint, true, true);
+      } else {
+        renderLiveTip(null);
+      }
     });
   });
 
@@ -1318,6 +1412,8 @@
     btn.addEventListener("click", () => {
       formState.storage = btn.dataset.storage;
       syncFormToggles();
+      const hint = findFoodHint(document.getElementById("foodNameInput").value);
+      renderLiveTip(hint);
     });
   });
 
@@ -1335,29 +1431,39 @@
     }
     const hint = findFoodHint(name);
     const id = formState.editingId || `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const tip = hint
+    const storage = formState.storage;
+    const hintMatchesStorage = !!hint && hint.storage === storage;
+    const tip = hintMatchesStorage
       ? (formState.opened ? hint.tipOp : hint.tipUn)
-      : (formState.storage === "냉동" ? "-18℃ 이하에서 밀폐 보관하고 재냉동은 피하세요."
-        : formState.storage === "실온" ? "직사광선을 피해 서늘하고 건조한 곳에 두세요."
-        : "밀폐용기에 담아 냉장실 안쪽(0~4℃)에 보관하세요.");
-    const tipAlt = hint
+      : storageTipFor(storage);
+    const tipAlt = hintMatchesStorage
       ? (formState.opened ? `개봉 전: ${hint.tipUn}` : `개봉 후: ${hint.tipOp}`)
-      : "신선식품·개봉 후 기준은 참고용이며 이상 시 폐기해 주세요.";
+      : (hint
+        ? `추천은 ${hint.storage} 보관 · 약 ${formState.opened ? hint.opened : hint.unopened}일 — ${formState.opened ? hint.tipOp : hint.tipUn}`
+        : GENERIC_TIP_ALT);
 
-    saveItem({
+    const item = {
       id,
       name,
       kind: formState.kind,
       opened: formState.opened,
-      storage: formState.storage,
+      storage,
       expiry,
       alertDays: Number(document.getElementById("alertSelect").value),
       tip,
       tipAlt,
       pic: hint ? hint.pic : formState.pic,
       photoData: formState.photoData,
-      createdAt: Date.now()
-    });
+      createdAt: formState.editingId ? (formState.createdAt || Date.now()) : Date.now()
+    };
+
+    try {
+      saveItem(item);
+    } catch (err) {
+      const isQuota = err && (err.name === "QuotaExceededError" || err.name === "NS_ERROR_DOM_QUOTA_REACHED" || err.code === 22 || err.code === 1014);
+      showToast(isQuota ? "저장 공간이 부족해요. 오래된 항목이나 사진을 정리해 주세요." : "저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
 
     document.getElementById("addScrim").classList.remove("open");
     render();
