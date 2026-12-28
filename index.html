@@ -1387,7 +1387,7 @@
   // Loaded lazily on the first photo analysis and the worker is reused afterwards.
   const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
   const OCR_LANGS = "kor+eng";
-  const OCR_MIN_CONFIDENCE = 25;
+  const OCR_MIN_CONFIDENCE = 45;
 
   // Free, browser-only image recognition: TensorFlow.js + MobileNet V2.
   // Code comes from jsDelivr; the model weights are self-hosted in this repo
@@ -2281,7 +2281,16 @@
       .replace(/^[-·•\s]+|[-·•\s]+$/g, "");
     if (!s) return fallback;
     if (s.length > 30) s = s.slice(0, 30).trim();
-    if (!s.replace(/\s+/g, "").toLowerCase().includes(kw.replace(/\s+/g, "").toLowerCase())) return fallback;
+    const kwCompact = kw.replace(/\s+/g, "").toLowerCase();
+    const nameCompact = s.replace(/\s+/g, "").toLowerCase();
+    if (!nameCompact.includes(kwCompact)) return fallback;
+    const rest = nameCompact.replace(kwCompact, "");
+    if (!rest) return fallback; // 키워드만 읽혔으면 "서울우유" 같은 기본 이름 사용
+    // 단위(1L, 500ml, 10구...)나 다른 한글 단어가 붙어 있을 때만 포장지 줄을 이름으로 쓴다.
+    // "서울우유1" 처럼 단위가 잘린 OCR 결과는 기본 이름으로 넘어간다.
+    const hasUnit = /\d+(?:\.\d+)?(?:l|ml|kg|g|팩|입|구|개|매|봉|포|병|캔|박스|세트)/i.test(rest);
+    const hasWord = /[가-힣]{2,}/.test(rest);
+    if (!hasUnit && !hasWord) return fallback;
     return s;
   };
 
@@ -2356,7 +2365,11 @@
 
   const buildOcrHint = (entry, keyword, text) => {
     const base = entry.db ? findFoodHint(entry.db) : null;
-    const defaultName = entry.name || (base && base.name) || "";
+    const baseName = entry.name || (base && base.name) || "";
+    // "서울우유" 키워드를 읽었으면 기본 이름도 "서울우유"로 (일반 "우유"보다 구체적으로)
+    const defaultName = (!isAsciiKeyword(keyword) && baseName && keyword.length > baseName.length && keyword.includes(baseName))
+      ? keyword
+      : baseName;
     let displayName = defaultName;
     if (!isAsciiKeyword(keyword)) {
       const line = findKeywordLine(text, keyword);
