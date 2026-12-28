@@ -764,8 +764,6 @@
     cursor: pointer;
   }
   .link-btn:active { opacity: .65; }
-  .manual-entry { display: flex; justify-content: center; margin-top: 10px; }
-  .manual-entry .link-btn { align-self: auto; color: var(--quiet); font-weight: 600; }
   .edit-fields { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--fill-strong); }
   .save-area { margin-top: 4px; }
 
@@ -1210,7 +1208,7 @@
 
     <div class="analysis-error" id="analysisError" role="alert" hidden>
       <strong>사진을 분석하지 못했어요</strong>
-      <span id="analysisErrorText">인터넷 연결을 확인한 뒤 사진을 다시 찍어 주세요. 지금은 직접 입력으로도 등록할 수 있어요.</span>
+      <span id="analysisErrorText">인터넷 연결을 확인한 뒤 사진을 다시 찍어 주세요.</span>
     </div>
 
     <section class="ai-result" id="aiResultCard" hidden aria-live="polite">
@@ -1243,10 +1241,6 @@
         <button type="button" id="openSettingsFromHint">⚙️에서 무료 Gemini 키 연결</button>
       </p>
     </section>
-
-    <div class="manual-entry" id="manualEntryRow">
-      <button type="button" class="link-btn" id="manualToggleBtn">사진 없이 직접 입력하기</button>
-    </div>
 
     <div class="edit-fields" id="editFields" hidden>
       <div class="field">
@@ -2294,7 +2288,6 @@
     const chosen = formState.analysis && formState.analysis.selected;
     setEditFieldsOpen(!chosen);
     document.getElementById("saveArea").hidden = false;
-    document.getElementById("manualEntryRow").hidden = true;
   };
 
   const selectCandidate = (candidate) => {
@@ -2313,7 +2306,6 @@
     document.getElementById("aiResultCard").hidden = true;
     document.getElementById("analysisError").hidden = true;
     document.getElementById("analysisLoading").hidden = false;
-    document.getElementById("manualEntryRow").hidden = true;
     document.getElementById("editFields").hidden = true;
     document.getElementById("saveArea").hidden = true;
 
@@ -2382,15 +2374,10 @@
       document.getElementById("analysisLoading").hidden = true;
       document.getElementById("analysisError").hidden = false;
       document.getElementById("analysisErrorText").textContent = navigator.onLine === false
-        ? "인터넷에 연결되어 있지 않아 AI 모델을 불러올 수 없어요. 지금은 직접 입력으로 등록해 주세요."
+        ? "인터넷에 연결되어 있지 않아 AI 모델을 불러올 수 없어요. 연결을 확인한 뒤 사진을 다시 찍어 주세요."
         : geminiWarning
-          ? `${geminiWarning}. 기본 AI도 불러오지 못했어요. 직접 입력으로 등록해 주세요.`
-          : "AI 모델을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 사진을 다시 찍어 주세요. 지금은 직접 입력으로도 등록할 수 있어요.";
-      if (!formState.editingId) initManualForm();
-      document.getElementById("editFields").hidden = false;
-      formState.fieldsOpen = true;
-      document.getElementById("saveArea").hidden = false;
-      document.getElementById("manualEntryRow").hidden = true;
+          ? `${geminiWarning}. 기본 AI도 불러오지 못했어요. 잠시 후 사진을 다시 찍어 주세요.`
+          : "AI 모델을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 사진을 다시 찍어 주세요.";
       document.getElementById("toggleEditBtn").hidden = true;
     }
   };
@@ -2426,8 +2413,6 @@
     document.getElementById("toggleEditBtn").hidden = true;
     document.getElementById("editFields").hidden = !existing;
     document.getElementById("saveArea").hidden = !existing;
-    document.getElementById("manualEntryRow").hidden = !!existing;
-    document.getElementById("manualToggleBtn").textContent = "사진 없이 직접 입력하기";
 
     updatePhotoPreview();
     syncFormToggles();
@@ -2613,23 +2598,6 @@
 
   document.getElementById("toggleEditBtn").addEventListener("click", () => {
     setEditFieldsOpen(document.getElementById("editFields").hidden);
-  });
-
-  document.getElementById("manualToggleBtn").addEventListener("click", () => {
-    const fields = document.getElementById("editFields");
-    const opening = fields.hidden;
-    if (opening) {
-      if (!formState.editingId && !formState.photoData) initManualForm();
-      setEditFieldsOpen(true);
-      document.getElementById("saveArea").hidden = false;
-      document.getElementById("manualToggleBtn").textContent = "입력 폼 접기";
-    } else {
-      setEditFieldsOpen(false);
-      if (!formState.photoData && !formState.analysis && !formState.editingId) {
-        document.getElementById("saveArea").hidden = true;
-      }
-      document.getElementById("manualToggleBtn").textContent = "사진 없이 직접 입력하기";
-    }
   });
 
   const handlePhotoChange = (e) => {
