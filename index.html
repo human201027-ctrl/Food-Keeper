@@ -1149,7 +1149,7 @@
 
   <div class="notice">
     <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-    <span>사진을 찍으면 브라우저 안에서 AI(MobileNet)가 식재료와 보관 위치를 추천해요. 신선식품·개봉 후 기준은 참고용이며, 냄새·색·곰팡이 이상 시 꼭 폐기해 주세요.</span>
+    <span>사진을 찍으면 브라우저 안에서 도는 무제한 내장 AI가 식재료·한글 라벨·유통기한을 읽고 보관 위치를 추천해요. 신선식품·개봉 후 기준은 참고용이며, 냄새·색·곰팡이 이상 시 꼭 폐기해 주세요.</span>
   </div>
 
   <p class="foot-note">입력한 식품 정보는 이 브라우저에만 저장돼요.</p>
@@ -1177,7 +1177,7 @@
         <div class="photo-empty">
           <svg class="glyph" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
           <strong>음식 사진을 찍어 주세요</strong>
-          <span class="photo-hint">사진을 찍으면 AI가 식재료와 보관 방법을 자동으로 알려드려요</span>
+          <span class="photo-hint">사진을 찍으면 무제한 내장 AI가 식재료 이름·한글 라벨·유통기한을 읽어요</span>
         </div>
       </div>
       <div class="photo-actions">
@@ -1190,19 +1190,19 @@
       </div>
       <div class="ai-status" id="modelStatus" role="status" aria-live="polite">
         <span class="status-dot" aria-hidden="true"></span>
-        <span id="modelStatusText">AI 인식 모델을 준비하고 있어요...</span>
+        <span id="modelStatusText">무제한 내장 AI를 준비하고 있어요...</span>
       </div>
       <p class="scan-privacy">
         <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        <span id="scanPrivacyText">사진은 기기 안에서만 분석되고 서버로 전송되지 않아요.</span>
+        <span id="scanPrivacyText">사진은 기기 안에서만 분석되고 서버로 전송되지 않아요. 글자 인식 모델은 최초 1회만 내려받아요.</span>
       </p>
     </div>
 
     <div class="analysis-loading" id="analysisLoading" hidden>
       <span class="spinner" aria-hidden="true"></span>
       <div>
-        <strong id="analysisLoadingTitle">AI가 사진을 분석하고 있어요</strong>
-        <span id="analysisLoadingDesc">식재료와 알맞은 보관 위치를 찾는 중이에요. 최초 1회는 조금 더 걸릴 수 있어요.</span>
+        <strong id="analysisLoadingTitle">사진 분석 중… (무제한 내장 AI)</strong>
+        <span id="analysisLoadingDesc">식재료와 보관 위치, 포장지의 한글 글자와 유통기한을 찾는 중이에요. 최초 1회는 글자 인식 모델을 준비하느라 조금 더 걸릴 수 있어요.</span>
       </div>
     </div>
 
@@ -1237,8 +1237,8 @@
       <p class="ai-source-note" id="aiSourceNote" hidden></p>
       <button type="button" class="link-btn" id="toggleEditBtn">이름 · 보관 정보 직접 수정</button>
       <p class="ai-gemini-hint" id="aiGeminiHint" hidden>
-        <span>한국 포장지·유통기한까지 정확히 읽으려면</span>
-        <button type="button" id="openSettingsFromHint">⚙️에서 무료 Gemini 키 연결</button>
+        <span>포장지 글씨를 더 정확하게 읽고 싶다면</span>
+        <button type="button" id="openSettingsFromHint">⚙️에서 무료 Gemini 키 연결(선택)</button>
       </p>
     </section>
 
@@ -1321,12 +1321,12 @@
     </div>
     <div class="gemini-status" id="geminiStatusBox" role="status">
       <span class="status-dot" aria-hidden="true"></span>
-      <span id="geminiStatusText">기본 AI(MobileNet) 사용 중</span>
+      <span id="geminiStatusText">무제한 내장 AI(사물·한글 OCR) 사용 중</span>
     </div>
     <div class="field">
-      <label for="geminiKeyInput">Gemini API 키 (무료)</label>
+      <label for="geminiKeyInput">Gemini API 키 (무료 · 선택)</label>
       <input class="input" id="geminiKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza로 시작하는 Gemini API 키">
-      <p class="settings-help">키를 저장하면 사진을 찍을 때 Gemini가 식재료 이름과 포장지의 유통기한까지 읽어요. 키가 없으면 기존 AI(MobileNet)로 동작해요.</p>
+      <p class="settings-help">기본값은 횟수 제한·API 키·서버 없이 기기 안에서 도는 <b>무제한 내장 AI</b>(사물 인식 + 한글 OCR)예요. Gemini 키는 선택 사항으로, 저장하면 사진을 찍을 때 Gemini가 한 번 더 정확하게 읽어요.</p>
     </div>
     <div class="btn-row">
       <button type="button" class="btn-soft" id="clearGeminiKeyBtn">키 삭제</button>
@@ -1335,6 +1335,8 @@
     <div class="settings-note">
       <strong>무료 Gemini 키 받는 곳</strong>
       <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/app/apikey</a>에서 Google 계정으로 로그인해 무료 API 키를 만들 수 있어요.
+      <br><br>
+      <b>기본 무제한 내장 AI는 API 키도, 사용 횟수 제한도 없어요.</b> 글자 인식 모델은 최초 1회만 내려받고, 사진은 기기 밖으로 나가지 않아요.
       <br><br>
       입력한 키는 <b>이 브라우저(localStorage)에만</b> 저장되고 코드나 GitHub에는 올라가지 않아요. Gemini를 쓰면 사진이 분석을 위해 Google Gemini API로 전송돼요.
     </div>
@@ -1380,6 +1382,12 @@
   const META_SEEDED = "fk:seeded_v1";
   // Optional Gemini API key — saved only in this browser's localStorage (never in code).
   const GEMINI_KEY_STORAGE = "fk:geminiKey";
+
+  // Unlimited on-device OCR: Tesseract.js v5 (free, no API key, no server, no usage cap).
+  // Loaded lazily on the first photo analysis and the worker is reused afterwards.
+  const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+  const OCR_LANGS = "kor+eng";
+  const OCR_MIN_CONFIDENCE = 25;
 
   // Free, browser-only image recognition: TensorFlow.js + MobileNet V2.
   // Code comes from jsDelivr; the model weights are self-hosted in this repo
@@ -1778,12 +1786,10 @@
     const dateStr = document.getElementById("expiryInput").value;
     const days = diffDays(dateStr);
     const expiryLabel = document.getElementById("aiExpiryLabel");
-    if (a.source === "gemini") {
-      const fromLabel = !!a.expiryFromLabel && dateStr === a.expiry;
-      expiryLabel.textContent = fromLabel ? "유통기한 · 소비기한 (라벨)" : "권장 소비기한";
-      document.getElementById("aiExpiryText").textContent = fromLabel
-        ? `${dateStr}까지`
-        : days > 0 ? `${days}일 후 · ${dateStr}까지` : days === 0 ? `오늘까지 · ${dateStr}` : `${dateStr}까지`;
+    const fromLabel = !!a.expiryFromLabel && !!a.expiry && dateStr === a.expiry;
+    if (fromLabel) {
+      expiryLabel.textContent = "유통기한 · 소비기한 (라벨)";
+      document.getElementById("aiExpiryText").textContent = `라벨에서 읽은 기한 ${dateStr}까지`;
     } else {
       expiryLabel.textContent = "권장 소비기한";
       document.getElementById("aiExpiryText").textContent = days > 0
@@ -1805,7 +1811,10 @@
       syncFormToggles();
     }
     const days = formState.opened ? hint.opened : hint.unopened;
-    if (updateDate && !formState.dateTouched) {
+    // 라벨에서 읽은 날짜는 사용자가 직접 바꾸기 전까지 덮어쓰지 않는다.
+    const a = formState.analysis;
+    const labelLocked = !!(a && a.expiryFromLabel && a.expiry && document.getElementById("expiryInput").value === a.expiry);
+    if (updateDate && !formState.dateTouched && !labelLocked) {
       document.getElementById("expiryInput").value = todayStr(days);
     }
     renderLiveTip(hint);
@@ -1841,16 +1850,16 @@
     if (privacy) {
       privacy.textContent = key
         ? "사진은 Google Gemini API로 전송되어 분석돼요. Gemini 키는 이 브라우저에만 저장돼요."
-        : "사진은 기기 안에서만 분석되고 서버로 전송되지 않아요.";
+        : "사진은 기기 안에서만 분석되고 서버로 전송되지 않아요. 글자 인식 모델은 최초 1회만 내려받아요.";
     }
     if (key) {
       setModelStatus("ready", "Gemini AI 연결됨 · 포장지와 유통기한까지 읽어요");
     } else if (aiModelState === "ready") {
-      setModelStatus("ready", "AI 인식 모델 준비 완료");
+      setModelStatus("ready", "무제한 내장 AI (사물·한글 OCR) 준비 완료");
     } else if (aiModelState === "error") {
       setModelStatus("error", "AI 모델을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 사진을 다시 찍어 주세요.");
     } else {
-      setModelStatus("loading", "AI 인식 모델 준비 중... 최초 1회 몇 초 소요");
+      setModelStatus("loading", "무제한 내장 AI 준비 중... 최초 1회 몇 초 소요");
     }
   };
 
@@ -2046,6 +2055,390 @@
   };
 
   // ---------------------------------------------------------------------------
+  // Unlimited on-device OCR: Tesseract.js (kor+eng), lazy-loaded and reused.
+  // Free, no API key, no server, no usage cap. Any OCR failure is swallowed
+  // and the MobileNet V2 result is used instead, so analysis never breaks.
+  // ---------------------------------------------------------------------------
+  let ocrWorker = null;
+  let ocrWorkerPromise = null;
+  let ocrPending = null;
+
+  const loadOcrWorker = () => {
+    if (ocrWorker) return Promise.resolve(ocrWorker);
+    if (ocrWorkerPromise) return ocrWorkerPromise;
+    window.__fkOcrState = "loading";
+    ocrWorkerPromise = (async () => {
+      await loadScriptOnce(TESSERACT_URL);
+      if (!window.Tesseract || typeof window.Tesseract.createWorker !== "function") {
+        throw new Error("Tesseract.js를 사용할 수 없어요.");
+      }
+      const worker = await window.Tesseract.createWorker(OCR_LANGS, 1, {
+        logger: (m) => { if (m && m.status) window.__fkOcrProgress = { status: m.status, progress: m.progress }; }
+      });
+      ocrWorker = worker;
+      window.__fkOcrState = "ready";
+      return worker;
+    })().catch((err) => {
+      console.warn("FoodKeeper OCR init failed:", err);
+      ocrWorkerPromise = null;
+      window.__fkOcrState = "error: " + (err && err.message ? err.message : String(err));
+      throw err;
+    });
+    return ocrWorkerPromise;
+  };
+
+  const resetOcrWorker = async () => {
+    const w = ocrWorker;
+    ocrWorker = null;
+    ocrWorkerPromise = null;
+    ocrPending = null;
+    if (w) { try { await w.terminate(); } catch (_) {} }
+  };
+
+  // Never rejects: returns { text, confidence } or null.
+  const runOnDeviceOcr = async (image) => {
+    try {
+      if (ocrPending) { try { await ocrPending; } catch (_) {} ocrPending = null; }
+      const worker = await loadOcrWorker();
+      ocrPending = worker.recognize(image);
+      const res = await ocrPending;
+      ocrPending = null;
+      const data = res && res.data ? res.data : null;
+      if (!data) return null;
+      return { text: String(data.text || ""), confidence: Number(data.confidence) || 0 };
+    } catch (err) {
+      console.warn("FoodKeeper OCR failed (falling back to MobileNet):", err);
+      await resetOcrWorker();
+      return null;
+    }
+  };
+
+  const withTimeout = (promise, ms) => new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; clearTimeout(timer); resolve(v); } };
+    const timer = setTimeout(() => finish(null), ms);
+    promise.then(finish, () => finish(null));
+  });
+
+  // Korean/English label keywords -> food hints. Longer keywords win
+  // (방울토마토 before 토마토, 왕교자 before 만두, 컵라면 before 라면 ...).
+  // Entries with `db` inherit storage/days/tips from FOOD_DB by name;
+  // the rest carry their own on-device recommendation.
+  const OCR_FOOD_KEYS = [
+    // Dairy, eggs & tofu
+    { db: "우유", name: "우유", k: ["서울우유", "매일우유", "남양우유", "건국우유", "우유", "milk"] },
+    { name: "두유", k: ["두유", "soy milk", "soymilk"], kind: "포장식품", storage: "냉장", unopened: 7, opened: 2, pic: "coffee-croissant", emoji: "🥛", tipUn: "개봉 전에는 서늘한 곳에 두어도 괜찮아요. 라벨의 소비기한을 우선 확인하세요.", tipOp: "입구를 닫아 냉장 보관하고 2일 안에 마시는 게 좋아요." },
+    { db: "요거트", name: "요거트", k: ["요구르트", "요거트", "yogurt", "yoghurt"] },
+    { db: "에그노그", name: "에그노그", k: ["에그노그", "eggnog"] },
+    { name: "치즈", k: ["치즈", "cheese"], kind: "포장식품", storage: "냉장", unopened: 21, opened: 7, pic: "salad", emoji: "🧀", tipUn: "밀봉 그대로 냉장실 안쪽에 보관하세요.", tipOp: "랩이나 지퍼백으로 공기를 차단해 냉장하고 1주일 안에 드세요." },
+    { name: "버터", k: ["버터", "butter"], kind: "포장식품", storage: "냉장", unopened: 30, opened: 14, pic: "coffee-croissant", emoji: "🧈", tipUn: "포장 그대로 냉장 보관하고 라벨의 소비기한을 확인하세요.", tipOp: "단단하게 밀봉해 냉장하고, 오래 두려면 1회분씩 소분해 냉동하세요." },
+    { db: "계란", name: "계란", k: ["유정란", "신선란", "계란", "달걀", "특란", "대란", "egg", "eggs"] },
+    { db: "두부", name: "두부", k: ["순두부", "찌개두부", "부침두부", "두부", "tofu"] },
+    // Meat, fish & processed foods
+    { db: "닭가슴살", name: "닭가슴살", k: ["닭가슴살", "chicken breast"] },
+    { db: "소고기·돼지고기", name: "삼겹살", k: ["삼겹살", "오겹살"] },
+    { db: "소고기·돼지고기", name: "돼지고기", k: ["돼지고기", "돈육", "pork"] },
+    { db: "소고기·돼지고기", name: "소고기", k: ["소고기", "쇠고기", "한우", "beef"] },
+    { name: "햄", k: ["스팸", "런천미트", "햄", "spam", "ham"], kind: "포장식품", storage: "냉장", unopened: 30, opened: 7, pic: "cooking-pot", emoji: "🥩", tipUn: "개봉 전에는 냉장 보관하고 라벨의 소비기한을 따르세요.", tipOp: "밀봉해 냉장 보관하고 1주일 안에 드세요." },
+    { name: "소시지", k: ["소시지", "비엔나", "후랑크", "sausage"], kind: "포장식품", storage: "냉장", unopened: 14, opened: 5, pic: "cooking-pot", emoji: "🥩", tipUn: "개봉 전에는 냉장 보관하고 라벨의 소비기한을 따르세요.", tipOp: "남은 것은 밀봉해 냉장 보관하고 5일 안에 조리해서 드세요." },
+    { name: "베이컨", k: ["베이컨", "bacon"], kind: "포장식품", storage: "냉장", unopened: 14, opened: 5, pic: "cooking-pot", emoji: "🥓", tipUn: "개봉 전에는 냉장 보관하고 라벨의 소비기한을 따르세요.", tipOp: "1회분씩 밀봉해 냉장하고 5일 안에 구워 드세요." },
+    { name: "연어", k: ["훈제연어", "연어", "salmon"], kind: "신선식품", storage: "냉장", unopened: 3, opened: 1, pic: "salad", emoji: "🐟", tipUn: "키친타월로 물기를 닦고 밀폐해 냉장실 가장 아래 칸에 두세요.", tipOp: "자른 면을 랩으로 덮어 냉장하고 하루 안에 조리하거나 드세요." },
+    { name: "고등어", k: ["고등어", "mackerel"], kind: "신선식품", storage: "냉장", unopened: 3, opened: 1, pic: "cooking-pot", emoji: "🐟", tipUn: "손질해 밀폐 용기에 담아 냉장 보관하고 빨리 조리하세요.", tipOp: "조리하고 남은 생선은 식힌 뒤 밀폐해 냉장하고 하루 안에 데워 드세요." },
+    { name: "참치", k: ["참치", "tuna"], kind: "포장식품", storage: "실온", unopened: 365, opened: 1, pic: "cooking-pot", emoji: "🐟", tipUn: "직사광선을 피해 서늘한 곳에 보관하세요.", tipOp: "남은 참치는 밀폐 용기에 담아 냉장하고 하루 안에 드세요." },
+    { name: "어묵", k: ["어묵", "fish cake"], kind: "포장식품", storage: "냉장", unopened: 7, opened: 3, pic: "cooking-pot", emoji: "🍢", tipUn: "개봉 전에는 냉장 보관하고 라벨의 소비기한을 따르세요.", tipOp: "밀봉해 냉장 보관하고 3일 안에 끓여 드세요." },
+    // Fruit & vegetables
+    { db: "방울토마토", name: "방울토마토", k: ["방울토마토", "대추방울토마토"] },
+    { db: "토마토", name: "토마토", k: ["토마토", "tomato", "tomatoes"] },
+    { db: "상추·쌈채소", name: "상추", k: ["상추", "쌈채소", "로메인"] },
+    { name: "시금치", k: ["시금치", "spinach"], kind: "신선식품", storage: "냉장", unopened: 3, opened: 2, pic: "vegetables", emoji: "🥬", tipUn: "키친타월로 감싸 지퍼백에 넣어 냉장 보관하세요.", tipOp: "데쳐서 물기를 짜고 밀폐해 냉장하면 1~2일 안에 드세요." },
+    { name: "콩나물", k: ["콩나물", "sprout"], kind: "신선식품", storage: "냉장", unopened: 4, opened: 2, pic: "vegetables", emoji: "🌱", tipUn: "씻지 말고 밀폐 용기에 담아 냉장 보관하세요.", tipOp: "냉장 보관하고 2일 안에 데쳐 드세요. 국물에 오래 두지 마세요." },
+    { name: "대파", k: ["대파", "쪽파", "실파"], kind: "신선식품", storage: "냉장", unopened: 14, opened: 7, pic: "vegetables", emoji: "🌿", tipUn: "뿌리째 신문지에 싸서 세워 냉장 보관하세요.", tipOp: "먹기 전에 씻고, 썬 파는 밀폐해 냉장하고 3~4일 안에 드세요." },
+    { name: "양파", k: ["양파", "onion"], kind: "신선식품", storage: "실온", unopened: 30, opened: 7, pic: "vegetables", emoji: "🧅", tipUn: "빛과 습기를 피해 통풍되는 실온에 신문지째 두세요.", tipOp: "자른 면을 랩으로 감싸 냉장하고 3~4일 안에 드세요." },
+    { db: "감자", name: "감자", k: ["감자", "potato"] },
+    { name: "고구마", k: ["고구마", "sweet potato"], kind: "신선식품", storage: "실온", unopened: 21, opened: 7, pic: "vegetables", emoji: "🍠", tipUn: "빛이 들지 않는 서늘한 곳에 종이박스째 보관하세요.", tipOp: "자른 고구마는 랩으로 감싸 냉장하고 2~3일 안에 쪄 드세요." },
+    { name: "당근", k: ["당근", "carrot"], kind: "신선식품", storage: "냉장", unopened: 21, opened: 7, pic: "vegetables", emoji: "🥕", tipUn: "잎을 자르고 지퍼백에 넣어 냉장 보관하세요.", tipOp: "자른 당근은 밀폐 용기에 담아 냉장하고 5일 안에 드세요." },
+    { db: "버섯", name: "버섯", k: ["느타리버섯", "팽이버섯", "새송이버섯", "표고버섯", "버섯", "mushroom"] },
+    { db: "딸기", name: "딸기", k: ["딸기", "strawberry", "strawberries"] },
+    { db: "사과", name: "사과", k: ["사과", "apple"] },
+    { db: "바나나", name: "바나나", k: ["바나나", "banana"] },
+    { name: "귤", k: ["한라봉", "천혜향", "귤", "tangerine", "mandarin"], kind: "신선식품", storage: "냉장", unopened: 14, opened: 5, pic: "fruit-basket", emoji: "🍊", tipUn: "서늘한 곳에 두고, 오래 두려면 통풍되는 냉장실에 보관하세요.", tipOp: "껍질을 벗기거나 자른 뒤에는 밀폐해 냉장하고 2일 안에 드세요." },
+    { db: "오렌지", name: "오렌지", k: ["오렌지", "orange"] },
+    { name: "포도", k: ["샤인머스캣", "포도", "grape"], kind: "신선식품", storage: "냉장", unopened: 7, opened: 3, pic: "fruit-basket", emoji: "🍇", tipUn: "씻지 말고 키친타월로 감싸 지퍼백에 넣어 냉장하세요.", tipOp: "먹을 만큼만 씻어 꼭지를 떼세요." },
+    { db: "오이", name: "오이", k: ["오이", "cucumber"] },
+    { db: "애호박", name: "애호박", k: ["애호박", "zucchini"] },
+    // Kimchi, dumplings, bread
+    { db: "김치", name: "김치", k: ["배추김치", "포기김치", "열무김치", "총각김치", "김치"] },
+    { db: "만두", name: "만두", k: ["왕교자", "교자만두", "군만두", "만두", "교자", "dumpling", "dumplings"] },
+    { db: "식빵", name: "식빵", k: ["식빵", "샌드위치빵", "흰빵", "toast"] },
+    { db: "식빵", name: "모닝빵", k: ["모닝빵", "dinner roll"] },
+    { db: "식빵", name: "바게트", k: ["바게트", "baguette"] },
+    { db: "베이글", name: "베이글", k: ["베이글", "bagel"] },
+    { db: "빵", name: "빵", k: ["빵", "bread"] },
+    // Instant food, staples & condiments
+    { name: "라면", k: ["라면", "ramen", "ramyun"], kind: "포장식품", storage: "실온", unopened: 180, opened: 30, pic: "cooking-pot", emoji: "🍜", tipUn: "직사광선을 피해 서늘하고 건조한 곳에 보관하세요.", tipOp: "개봉한 봉지는 밀봉해 습기와 냄새를 막으세요." },
+    { name: "컵라면", k: ["컵라면", "사발면", "큰사발"], kind: "포장식품", storage: "실온", unopened: 180, opened: 30, pic: "cooking-pot", emoji: "🍜", tipUn: "직사광선을 피해 서늘하고 건조한 곳에 보관하세요.", tipOp: "개봉 후에는 바로 끓여 드리거나 밀봉해 보관하세요." },
+    { db: "파스타", name: "파스타", k: ["스파게티", "파스타", "pasta", "spaghetti"] },
+    { name: "쌀", k: ["찹쌀", "백미", "쌀"], kind: "포장식품", storage: "실온", unopened: 365, opened: 90, pic: "cooking-pot", emoji: "🍚", tipUn: "직사광선과 습기를 피해 서늘한 곳에 밀봉해 보관하세요.", tipOp: "밀봉 용기에 담아 서늘한 곳에 두고 여름철에는 냉장 보관하세요." },
+    { name: "김", k: ["재래김", "조미김", "파래김", "돌김", "김"], kind: "포장식품", storage: "실온", unopened: 180, opened: 30, pic: "cooking-pot", emoji: "🍙", tipUn: "직사광선을 피해 서늘하고 건조한 곳에 밀봉해 보관하세요.", tipOp: "지퍼백에 공기를 빼고 밀봉해 습기를 막으세요." },
+    { name: "간장", k: ["양조간장", "간장", "soy sauce"], kind: "포장식품", storage: "실온", unopened: 365, opened: 180, pic: "cooking-pot", emoji: "🍶", tipUn: "직사광선을 피해 서늘한 곳에 보관하세요.", tipOp: "뚜껑을 꽉 닫아 서늘한 곳에 두거나 냉장 보관하세요." },
+    { name: "고추장", k: ["고추장"], kind: "포장식품", storage: "실온", unopened: 365, opened: 180, pic: "cooking-pot", emoji: "🌶️", tipUn: "직사광선을 피해 서늘한 곳에 보관하세요.", tipOp: "깨끗한 숟가락으로 덜어 뚜껑을 닫고 냉장 보관하세요." },
+    { name: "된장", k: ["된장"], kind: "포장식품", storage: "냉장", unopened: 365, opened: 180, pic: "cooking-pot", emoji: "🥣", tipUn: "개봉 전에는 서늘한 곳에, 개봉 후에는 냉장 보관하세요.", tipOp: "깨끗한 숟가락으로 덜어 뚜껑을 닫고 냉장 보관하세요." },
+    { name: "참기름", k: ["참기름"], kind: "포장식품", storage: "실온", unopened: 365, opened: 180, pic: "cooking-pot", emoji: "🥄", tipUn: "직사광선을 피해 서늘하고 어두운 곳에 두세요.", tipOp: "뚜껑을 꽉 닫아 어두운 곳에 두거나 냉장 보관하세요." },
+    { name: "마요네즈", k: ["마요네즈", "mayonnaise"], kind: "포장식품", storage: "냉장", unopened: 180, opened: 60, pic: "salad", emoji: "🥫", tipUn: "개봉 전에는 서늘한 곳에 보관해도 괜찮아요.", tipOp: "뚜껑을 꽉 닫아 냉장 보관하고 2달 안에 드세요." },
+    { name: "케첩", k: ["케첩", "ketchup"], kind: "포장식품", storage: "냉장", unopened: 180, opened: 60, pic: "salad", emoji: "🍅", tipUn: "개봉 전에는 서늘한 곳에 보관해도 괜찮아요.", tipOp: "뚜껑을 꽉 닫아 냉장 보관하고 2달 안에 드세요." },
+    { name: "잼", k: ["딸기잼", "과일잼", "잼", "jam"], kind: "포장식품", storage: "냉장", unopened: 180, opened: 30, pic: "coffee-croissant", emoji: "🍓", tipUn: "개봉 전에는 서늘한 곳에 보관해도 괜찮아요.", tipOp: "깨끗한 숟가락으로 덜어 뚜껑을 닫아 냉장 보관하고 한 달 안에 드세요." },
+    // Drinks
+    { name: "주스", k: ["오렌지주스", "과일주스", "주스", "juice"], kind: "포장식품", storage: "냉장", unopened: 7, opened: 2, pic: "coffee-croissant", emoji: "🧃", tipUn: "냉장 보관하고 라벨의 소비기한을 확인하세요.", tipOp: "뚜껑을 닫아 냉장 보관하고 2일 안에 마시는 게 좋아요." },
+    { db: "탄산음료", name: "콜라", k: ["콜라", "cola", "coke"] },
+    { db: "탄산음료", name: "사이다", k: ["사이다", "cider"] },
+    { db: "커피", name: "아메리카노", k: ["아메리카노", "americano"] },
+    { db: "커피", name: "커피", k: ["에스프레소", "커피", "coffee", "espresso"] },
+    { db: "생수", name: "생수", k: ["먹는샘물", "생수", "water"] },
+    { db: "생수", name: "물", k: ["물"] },
+    { db: "생수", name: "탄산수", k: ["탄산수", "sparkling water"] },
+    // Sweets & snacks
+    { db: "아이스크림", name: "아이스크림", k: ["아이스크림", "ice cream"] },
+    { db: "케이크·디저트", name: "케이크", k: ["케이크", "cake"] },
+    { name: "과자", k: ["과자", "스낵", "snack"], kind: "포장식품", storage: "실온", unopened: 90, opened: 14, pic: "coffee-croissant", emoji: "🍪", tipUn: "직사광선을 피해 서늘하고 건조한 곳에 보관하세요.", tipOp: "봉지를 밀봉해 습기를 막고 빨리 드세요." },
+    { name: "초콜릿", k: ["초콜릿", "chocolate"], kind: "포장식품", storage: "실온", unopened: 180, opened: 30, pic: "coffee-croissant", emoji: "🍫", tipUn: "서늘하고 건조한 곳에 보관하세요. 여름철에는 냉장도 괜찮아요.", tipOp: "밀봉해 서늘한 곳에 두고 빨리 드세요." },
+    { name: "시리얼", k: ["시리얼", "콘플레이크", "cereal"], kind: "포장식품", storage: "실온", unopened: 180, opened: 30, pic: "coffee-croissant", emoji: "🥣", tipUn: "직사광선을 피해 서늘하고 건조한 곳에 보관하세요.", tipOp: "봉지를 밀봉해 습기를 막고 빨리 드세요." }
+  ];
+
+  const isAsciiKeyword = (kw) => /^[\x20-\x7e]+$/.test(kw);
+  const keywordRegexCache = new Map();
+  const asciiKeywordRegex = (kw) => {
+    let re = keywordRegexCache.get(kw);
+    if (!re) {
+      const body = kw.trim().split(/\s+/).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
+      re = new RegExp(`\\b${body}\\b`, "i");
+      keywordRegexCache.set(kw, re);
+    }
+    return re;
+  };
+
+  const OCR_KEYWORD_INDEX = (() => {
+    const list = [];
+    OCR_FOOD_KEYS.forEach((entry) => {
+      entry.k.forEach((kw) => list.push({ kw, entry }));
+    });
+    list.sort((a, b) => b.kw.replace(/\s+/g, "").length - a.kw.replace(/\s+/g, "").length);
+    return list;
+  })();
+
+  const keywordHit = (kw, raw, compactLower, lower) => {
+    if (isAsciiKeyword(kw)) return asciiKeywordRegex(kw).test(lower);
+    if (kw === "물") return /(^|[^가-힣])물([^가-힣]|$)/.test(raw);
+    return compactLower.includes(kw.replace(/\s+/g, "").toLowerCase());
+  };
+
+  const matchOcrFoods = (text, limit = 3) => {
+    const raw = String(text || "");
+    if (!raw.trim()) return [];
+    const compactLower = raw.replace(/\s+/g, "").toLowerCase();
+    const lower = raw.toLowerCase();
+    const out = [];
+    const used = new Set();
+    const matchedCompact = [];
+    for (const item of OCR_KEYWORD_INDEX) {
+      if (!keywordHit(item.kw, raw, compactLower, lower)) continue;
+      const kwCompact = item.kw.replace(/\s+/g, "").toLowerCase();
+      // 컵라면 안의 라면, 딸기잼 안의 딸기처럼 더 긴 키워드에 포함된 짧은 키워드는 건너뜀
+      if (matchedCompact.some(k => k.includes(kwCompact))) continue;
+      if (used.has(item.entry.name)) continue;
+      used.add(item.entry.name);
+      matchedCompact.push(kwCompact);
+      out.push({ entry: item.entry, keyword: item.kw });
+      if (out.length >= limit) break;
+    }
+    return out;
+  };
+
+  const findKeywordLine = (text, kw) => {
+    const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const kwCompact = kw.replace(/\s+/g, "").toLowerCase();
+    for (const line of lines) {
+      if (isAsciiKeyword(kw)) {
+        if (asciiKeywordRegex(kw).test(line)) return line;
+      } else if (line.replace(/\s+/g, "").toLowerCase().includes(kwCompact)) {
+        return line;
+      }
+    }
+    return "";
+  };
+
+  const LABEL_DATE_TOKEN_RE = /(?:\d{4}|\d{2})\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2}\s*일?/g;
+  const LABEL_SIGNAGE_RE = /(?:유통\s*기한|소비\s*기한|품질\s*유지\s*기한|제조\s*일자|제조\s*일|제조|까지|EXP|BEST\s*BEFORE|USE\s*BY|MFG)/gi;
+
+  // "서울우유 1L\n유통기한 2027.01.10" -> product name "서울우유 1L"
+  const cleanOcrName = (line, kw, fallback) => {
+    if (!line) return fallback;
+    let s = line
+      .replace(LABEL_DATE_TOKEN_RE, " ")
+      .replace(LABEL_SIGNAGE_RE, " ")
+      .replace(/[|:;,/\\[\](){}<>]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/^[-·•\s]+|[-·•\s]+$/g, "");
+    if (!s) return fallback;
+    if (s.length > 30) s = s.slice(0, 30).trim();
+    if (!s.replace(/\s+/g, "").toLowerCase().includes(kw.replace(/\s+/g, "").toLowerCase())) return fallback;
+    return s;
+  };
+
+  // --- Korean label expiry date parser ---------------------------------------
+  // 2027.01.05 · 2027-01-05 · 2027/01/05 · 2027년 1월 5일 · 2027 01 05 · 27.01.05
+  const OCR_EXPIRY_HINTS = /(소비\s*기한|유통\s*기한|품질\s*유지\s*기한|기한|만료|까지|\bEXP(?:IRY|IRES)?\b|\bBEST\s*BEFORE\b|\bUSE\s*BY\b|\bUSE\s*FIRST\b|\bBB\b)/i;
+  const OCR_MFG_HINTS = /(제조\s*일자|제조\s*일|제조|생산\s*일|\bMFG\b|\bMANUFACTURED\b|\bPROD(?:UCTION|UCED)?\s*DATE\b|\bPACKED\b)/i;
+
+  const lastPatternEnd = (str, re) => {
+    const rx = new RegExp(re.source, "gi");
+    let m, last = -1;
+    while ((m = rx.exec(str))) {
+      last = m.index + m[0].length;
+      if (m.index === rx.lastIndex) rx.lastIndex++;
+    }
+    return last;
+  };
+
+  const parseLabelDate = (rawText) => {
+    const text = String(rawText || "");
+    if (!text.trim()) return null;
+    const norm = text
+      .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+      .replace(/[．。]/g, ".")
+      .replace(/[－–—]/g, "-")
+      .replace(/[／]/g, "/");
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const byDate = new Map();
+
+    const consider = (y, mo, d, index, length, full) => {
+      y = Number(y); mo = Number(mo); d = Number(d);
+      if (y < 100) y += 2000;
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return;
+      const dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return;
+      const diff = Math.round((dt - today) / 86400000);
+      if (diff < -366 || diff > 365 * 5 + 1) return; // 오늘 기준 -1년 ~ +5년만 유효
+      const dateStr = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const before = norm.slice(Math.max(0, index - 20), index).replace(/\s+/g, " ");
+      const after = norm.slice(index + length, index + length + 10).replace(/\s+/g, " ");
+      let score = 0;
+      const expIdx = lastPatternEnd(before, OCR_EXPIRY_HINTS);
+      const mfgIdx = lastPatternEnd(before, OCR_MFG_HINTS);
+      if (expIdx >= 0 && expIdx >= mfgIdx) score += 100;
+      else if (mfgIdx >= 0) score -= 120;
+      if (lastPatternEnd(after, OCR_EXPIRY_HINTS) >= 0) score += 40;
+      if (lastPatternEnd(after, OCR_MFG_HINTS) >= 0) score -= 60;
+      if (diff >= 0) score += 25 + diff / 3650;
+      else score -= 40;
+      const prev = byDate.get(dateStr);
+      if (!prev || score > prev.score) byDate.set(dateStr, { date: dateStr, diff, score, raw: full });
+    };
+
+    let m;
+    const re4sep = /(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/g;
+    while ((m = re4sep.exec(norm))) consider(m[1], m[2], m[3], m.index, m[0].length, m[0]);
+    const reKor = /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일?(?!\d)/g;
+    while ((m = reKor.exec(norm))) consider(m[1], m[2], m[3], m.index, m[0].length, m[0]);
+    const reSpace = /(\d{4})\s+(\d{1,2})\s+(\d{1,2})(?!\d)/g;
+    while ((m = reSpace.exec(norm))) consider(m[1], m[2], m[3], m.index, m[0].length, m[0]);
+    const re2 = /(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/g;
+    while ((m = re2.exec(norm))) {
+      if (m.index > 0 && /\d/.test(norm[m.index - 1])) continue; // 2027.01.10 안의 27.01.10 중복 방지
+      if (norm[m.index + m[0].length] && /\d/.test(norm[m.index + m[0].length])) continue;
+      consider(m[1], m[2], m[3], m.index, m[0].length, m[0]);
+    }
+
+    const list = Array.from(byDate.values()).sort((a, b) => (b.score - a.score) || (b.diff - a.diff));
+    return list.length ? list[0] : null;
+  };
+
+  const buildOcrHint = (entry, keyword, text) => {
+    const base = entry.db ? findFoodHint(entry.db) : null;
+    const defaultName = entry.name || (base && base.name) || "";
+    let displayName = defaultName;
+    if (!isAsciiKeyword(keyword)) {
+      const line = findKeywordLine(text, keyword);
+      if (line) displayName = cleanOcrName(line, keyword, defaultName);
+    }
+    const storage = entry.storage || (base && base.storage) || "냉장";
+    const kind = entry.kind || (base && base.kind) || "포장식품";
+    const hint = base ? {
+      ...base,
+      name: displayName,
+      kind,
+      storage,
+      unopened: entry.unopened != null ? entry.unopened : base.unopened,
+      opened: entry.opened != null ? entry.opened : base.opened,
+      emoji: entry.emoji || base.emoji,
+      tipUn: entry.tipUn || base.tipUn,
+      tipOp: entry.tipOp || base.tipOp
+    } : {
+      name: displayName,
+      kind,
+      storage,
+      unopened: entry.unopened != null ? entry.unopened : 7,
+      opened: entry.opened != null ? entry.opened : 3,
+      pic: entry.pic || "salad",
+      emoji: entry.emoji || "🍽️",
+      tipUn: entry.tipUn || storageTipFor(storage),
+      tipOp: entry.tipOp || storageTipFor(storage)
+    };
+    return { hint, probability: 1, rawLabel: `한글 OCR: ${keyword}`, weak: false, fromOcr: true };
+  };
+
+  // Combines MobileNet V2 predictions with on-device OCR text.
+  // OCR food keywords win over MobileNet guesses; a label date fills the expiry date.
+  const buildUnlimitedAnalysis = (preds, ocrData) => {
+    const mobile = preds
+      ? interpretPredictions(preds)
+      : { source: "mobilenet", predictions: [], candidates: [], selected: null };
+    const text = ocrData && ocrData.text ? String(ocrData.text) : "";
+    const confidence = ocrData && typeof ocrData.confidence === "number" ? ocrData.confidence : 0;
+    const trustedText = (text.trim() && confidence >= OCR_MIN_CONFIDENCE) ? text : "";
+    const matches = trustedText ? matchOcrFoods(trustedText, 3) : [];
+    const labelDate = trustedText ? parseLabelDate(trustedText) : null;
+    const expiry = labelDate ? labelDate.date : "";
+    const expiryFromLabel = !!expiry;
+    const ocrInfo = text.trim() ? {
+      text: text.trim(),
+      confidence,
+      trusted: !!trustedText,
+      matches: matches.map(m => m.keyword),
+      expiry: expiry || null
+    } : null;
+
+    if (matches.length > 0) {
+      const candidates = [];
+      const seen = new Set();
+      const push = (c) => { if (c && !seen.has(c.hint.name)) { seen.add(c.hint.name); candidates.push(c); } };
+      matches.forEach(m => push(buildOcrHint(m.entry, m.keyword, trustedText)));
+      const topName = candidates[0] ? candidates[0].hint.name : "";
+      mobile.candidates.forEach((c) => {
+        // "서울우유 1L" 처럼 이미 찾은 이름 안에 들어가는 모바일넷 후보는 중복이라 건너뜀
+        if (topName && c.hint && c.hint.name && topName.includes(c.hint.name)) return;
+        push(c);
+      });
+      return {
+        source: "ocr",
+        ocr: ocrInfo,
+        expiry,
+        expiryFromLabel,
+        candidates,
+        selected: candidates[0] || null,
+        predictions: preds || []
+      };
+    }
+
+    // No food keyword on the label: MobileNet V2 result (+ label date if one was read)
+    mobile.expiry = expiry;
+    mobile.expiryFromLabel = expiryFromLabel;
+    mobile.ocr = ocrInfo;
+    return mobile;
+  };
+
+  // ---------------------------------------------------------------------------
   // Optional: Google Gemini Vision (free API key kept only in localStorage)
   // REST: generateContent, gemini-2.5-flash first then gemini-2.0-flash fallback
   // ---------------------------------------------------------------------------
@@ -2209,12 +2602,17 @@
       formState.emoji = hint.emoji || null;
       formState.dateTouched = false;
       document.getElementById("foodNameInput").value = hint.name;
-      const expiry = analysis.source === "gemini" && analysis.expiry ? analysis.expiry : todayStr(hint.unopened);
+      const expiry = analysis.expiry ? analysis.expiry : todayStr(hint.unopened);
       document.getElementById("expiryInput").value = expiry;
       syncFormToggles();
       renderLiveTip(hint);
     } else if (!formState.editingId) {
       initManualForm();
+      // 라벨에서 날짜만이라도 읽었으면 날짜 입력란에 채워 둔다.
+      if (analysis && analysis.expiry) {
+        document.getElementById("expiryInput").value = analysis.expiry;
+        formState.dateTouched = true;
+      }
     }
   };
 
@@ -2233,10 +2631,12 @@
     const expiryLabel = document.getElementById("aiExpiryLabel");
 
     card.hidden = false;
-    document.getElementById("aiKicker").textContent = isGemini ? "Gemini AI 인식 결과" : "AI 인식 결과";
+    document.getElementById("aiKicker").textContent = isGemini
+      ? "Gemini AI 인식 결과"
+      : (a.source === "ocr" ? "무제한 내장 AI · 한글 OCR 인식 결과" : "무제한 내장 AI 인식 결과");
     geminiHint.hidden = !(a.source === "mobilenet" && !a.geminiWarning);
     sourceNote.hidden = !a.geminiWarning;
-    sourceNote.textContent = a.geminiWarning ? `${a.geminiWarning} 대신 기본 AI로 인식했어요.` : "";
+    sourceNote.textContent = a.geminiWarning ? `${a.geminiWarning} 대신 무제한 내장 AI로 인식했어요.` : "";
 
     const alternatives = (chosen
       ? a.candidates.filter(c => c.hint.name !== chosen.hint.name)
@@ -2252,11 +2652,11 @@
       const pill = document.getElementById("aiStoragePill");
       pill.dataset.storage = h.storage;
       pill.textContent = `${h.storage} 보관`;
-      if (isGemini && a.expiry) {
+      if (a.expiry) {
         const days = diffDays(a.expiry);
         expiryLabel.textContent = a.expiryFromLabel ? "유통기한 · 소비기한 (라벨)" : "권장 소비기한";
         document.getElementById("aiExpiryText").textContent = a.expiryFromLabel
-          ? `${a.expiry}까지`
+          ? `라벨에서 읽은 기한 ${a.expiry}까지`
           : days > 0 ? `${days}일 후 · ${a.expiry}까지` : days === 0 ? `오늘까지 · ${a.expiry}` : `${a.expiry}까지`;
       } else {
         expiryLabel.textContent = "권장 소비기한";
@@ -2338,23 +2738,49 @@
         showToast(`${geminiWarning}. 기본 AI로 다시 인식할게요.`, 3200);
       }
     } else {
-      loadingTitle.textContent = "AI가 사진을 분석하고 있어요";
-      loadingDesc.textContent = "식재료와 알맞은 보관 위치를 찾는 중이에요. 최초 1회는 조금 더 걸릴 수 있어요.";
+      loadingTitle.textContent = "사진 분석 중… (무제한 내장 AI)";
+      loadingDesc.textContent = "식재료와 보관 위치, 포장지의 한글 글자와 유통기한을 찾는 중이에요. 최초 1회는 글자 인식 모델을 준비하느라 조금 더 걸릴 수 있어요.";
     }
 
     try {
-      const net = await loadAIModel();
+      loadingTitle.textContent = "사진 분석 중… (무제한 내장 AI)";
+      let net = null;
+      try {
+        net = await loadAIModel();
+      } catch (modelErr) {
+        console.warn("FoodKeeper AI model load failed, trying on-device OCR only:", modelErr);
+        net = null;
+      }
+      if (token !== formState.analysisToken) return;
       const img = await loadImageElement(dataUrl);
       if (token !== formState.analysisToken) return;
-      const preds = await net.classify(img, 8);
+
+      // MobileNet V2 (objects) and on-device OCR (Korean label text + expiry date) run together.
+      const mobilePromise = net
+        ? net.classify(img, 8).catch((e) => { console.warn("FoodKeeper MobileNet classify failed:", e); return null; })
+        : Promise.resolve(null);
+      const ocrTimeoutMs = ocrWorker ? 20000 : 45000;
+      const ocrPromise = runOnDeviceOcr(dataUrl);
+      const preds = await mobilePromise;
       if (token !== formState.analysisToken) return;
-      const analysis = interpretPredictions(preds);
+      loadingDesc.textContent = ocrWorker
+        ? "포장지의 한글 글자와 유통기한을 읽는 중이에요…"
+        : "글자 인식 모델을 준비하고 포장지의 한글 글자와 유통기한을 읽는 중이에요… (최초 1회는 조금 더 걸려요)";
+      const ocrData = await withTimeout(ocrPromise, ocrTimeoutMs);
+      if (token !== formState.analysisToken) return;
+      const analysis = buildUnlimitedAnalysis(preds, ocrData);
+      if (!net && !(analysis && analysis.selected)) {
+        throw new Error("AI 모델을 불러오지 못했어요.");
+      }
       analysis.geminiWarning = geminiWarning;
       formState.analysis = analysis;
       window.__fkLastAI = {
-        source: "mobilenet",
+        source: analysis.source,
         geminiWarning: geminiWarning || undefined,
-        predictions: preds,
+        ocr: analysis.ocr || null,
+        expiry: analysis.expiry || "",
+        expiryFromLabel: !!analysis.expiryFromLabel,
+        predictions: preds || [],
         selected: analysis.selected ? {
           food: analysis.selected.hint.name,
           confidence: analysis.selected.probability,
@@ -2362,7 +2788,7 @@
         } : null,
         candidates: analysis.candidates.map(c => ({ food: c.hint.name, confidence: c.probability, rawLabel: c.rawLabel, weak: !!c.weak }))
       };
-      console.info("[FoodKeeper AI]", preds);
+      console.info("[FoodKeeper AI]", { source: analysis.source, ocr: analysis.ocr, predictions: preds });
       formState.analyzing = false;
       applyAnalysisToForm(analysis);
       document.getElementById("analysisLoading").hidden = true;
@@ -2680,11 +3106,11 @@
       showToast("유통기한 날짜를 선택해 주세요");
       return;
     }
-    const hint = findFoodHint(name);
     const analysis = formState.analysis;
-    const geminiSel = analysis && analysis.source === "gemini" && analysis.selected && analysis.selected.hint.name === name
-      ? analysis.selected.hint
-      : null;
+    const picked = analysis && analysis.selected && analysis.selected.hint.name === name ? analysis.selected.hint : null;
+    const geminiSel = analysis && analysis.source === "gemini" ? picked : null;
+    const ocrSel = analysis && analysis.source === "ocr" ? picked : null;
+    const hint = findFoodHint(name) || picked;
     const id = formState.editingId || `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const storage = formState.storage;
     const hintMatchesStorage = !!hint && hint.storage === storage;
@@ -2707,6 +3133,9 @@
         : (hint
           ? `추천은 ${hint.storage} 보관 · 약 ${formState.opened ? hint.opened : hint.unopened}일 — ${formState.opened ? hint.tipOp : hint.tipUn}`
           : GENERIC_TIP_ALT);
+      if (ocrSel && analysis.expiryFromLabel && !tipAlt) {
+        tipAlt = "사진 속 라벨에서 읽은 날짜예요. 포장지 표기를 한 번 더 확인해 주세요.";
+      }
     }
 
     const item = {
@@ -2750,7 +3179,7 @@
     box.classList.toggle("is-ready", !!key);
     document.getElementById("geminiStatusText").textContent = key
       ? `Gemini AI 연결됨 · 키 끝자리 ${key.slice(-4)} (이 브라우저에만 저장됨)`
-      : "기본 AI(MobileNet) 사용 중 · Gemini 키를 저장하면 포장지와 유통기한까지 읽어요";
+      : "무제한 내장 AI(사물·한글 OCR) 사용 중 · Gemini 키는 선택 사항이에요";
     geminiKeyInput.placeholder = key ? "저장된 키가 연결되어 있어요 (바꾸려면 새 키 입력)" : "AIza로 시작하는 Gemini API 키";
     document.getElementById("clearGeminiKeyBtn").disabled = !key;
     refreshScanStatus();
