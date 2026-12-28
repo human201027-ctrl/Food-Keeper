@@ -2246,7 +2246,7 @@
     card.hidden = false;
     document.getElementById("aiKicker").textContent = isGemini ? "Gemini AI 인식 결과" : "AI 인식 결과";
     geminiHint.hidden = !(a.source === "mobilenet" && !a.geminiWarning);
-    sourceNote.hidden = !(isGemini && a.geminiWarning);
+    sourceNote.hidden = !a.geminiWarning;
     sourceNote.textContent = a.geminiWarning ? `${a.geminiWarning} 대신 기본 AI로 인식했어요.` : "";
 
     const alternatives = (chosen
