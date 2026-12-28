@@ -519,12 +519,10 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    cursor: pointer;
     overflow: hidden;
     color: var(--quiet);
     font-size: 13px;
     font-weight: 600;
-    position: relative;
     padding: 14px;
     text-align: center;
   }
@@ -534,16 +532,58 @@
     object-fit: cover;
     border-radius: 12px;
   }
-  .photo-box input[type="file"] {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
+  .photo-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
+  .photo-box.has-photo .photo-empty { display: none; }
   .photo-hint {
     font-size: 12px;
     color: var(--faint);
     font-weight: 400;
+  }
+  .photo-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .photo-btn {
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: var(--radius-in);
+    background: var(--fill);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    position: relative;
+    transition: transform 120ms ease-out;
+  }
+  .photo-btn:active { transform: scale(.97); }
+  .photo-btn-key { background: var(--key); color: var(--on-key); }
+  .photo-btn:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .photo-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .quick-grid {
@@ -784,12 +824,24 @@
     </div>
 
     <div class="field">
-      <label>음식 사진 (카메라 촬영 또는 앨범 선택)</label>
+      <label>음식 사진</label>
       <div class="photo-box" id="photoBox">
-        <svg class="glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-        <span id="photoLabel">눌러서 사진 찍기 / 올리기</span>
-        <span class="photo-hint">라벨의 날짜가 잘 보이게 찍어 주세요</span>
-        <input type="file" id="photoInput" accept="image/*">
+        <div class="photo-empty">
+          <svg class="glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span class="photo-hint">라벨의 날짜가 잘 보이게 찍어 주세요</span>
+        </div>
+      </div>
+      <div class="photo-actions">
+        <label class="photo-btn photo-btn-key">
+          <input class="photo-file" type="file" id="photoCameraInput" accept="image/*" capture="environment">
+          <svg class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>카메라로 찍기</span>
+        </label>
+        <label class="photo-btn">
+          <input class="photo-file" type="file" id="photoAlbumInput" accept="image/*">
+          <svg class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span>앨범에서 고르기</span>
+        </label>
       </div>
     </div>
 
@@ -1176,7 +1228,8 @@
     document.getElementById("foodNameInput").value = existing ? existing.name : "";
     document.getElementById("expiryInput").value = existing ? existing.expiry : todayStr(5);
     document.getElementById("alertSelect").value = existing ? String(existing.alertDays ?? 3) : "3";
-    document.getElementById("photoInput").value = "";
+    document.getElementById("photoCameraInput").value = "";
+    document.getElementById("photoAlbumInput").value = "";
 
     updatePhotoPreview();
     syncFormToggles();
@@ -1197,14 +1250,13 @@
     const box = document.getElementById("photoBox");
     const oldImg = box.querySelector("img.preview");
     if (oldImg) oldImg.remove();
+    box.classList.toggle("has-photo", !!formState.photoData);
     if (formState.photoData) {
       const img = document.createElement("img");
       img.className = "preview";
       img.src = formState.photoData;
+      img.alt = "음식 사진 미리보기";
       box.insertBefore(img, box.firstChild);
-      document.getElementById("photoLabel").textContent = "다른 사진으로 바꾸기";
-    } else {
-      document.getElementById("photoLabel").textContent = "눌러서 사진 찍기 / 올리기";
     }
   };
 
@@ -1326,20 +1378,23 @@
     render();
   });
 
-  document.getElementById("photoInput").addEventListener("change", (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
+  const handlePhotoChange = (e) => {
     const input = e.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
     compressImageFile(file, (dataUrl) => {
+      input.value = "";
       if (dataUrl) {
         formState.photoData = dataUrl;
         updatePhotoPreview();
         showToast("사진을 불러왔어요! 음식을 고르면 기간을 추천해요");
       } else {
-        input.value = "";
         showToast("사진을 읽을 수 없어요. 다른 사진을 선택해 주세요.");
       }
     });
+  };
+  ["photoCameraInput", "photoAlbumInput"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", handlePhotoChange);
   });
 
   quickEl.querySelectorAll(".q-chip").forEach(btn => {
